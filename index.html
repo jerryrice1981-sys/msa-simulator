@@ -1,0 +1,3271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Measurement Systems Analysis (MSA) Simulator — The Quality Breakdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@700;900&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --tqbd-primary: #8b5e2a;
+    --tqbd-bg: #faf7f2;
+    --tqbd-surface: #f5f0e8;
+    --tqbd-text: #2c2416;
+    --tqbd-accent: #5c7a5c;
+    --tqbd-secondary: #d4c5a9;
+    --tqbd-muted: #ede6d8;
+    --tqbd-label: #7a6a52;
+    --tqbd-alert: #c8673a;
+    --tqbd-chart: #d4924a;
+    --tqbd-terracotta: #D84426;
+    --tqbd-border: #c8b89a;
+    --tqbd-op-a: #8b5e2a;
+    --tqbd-op-b: #5c7a5c;
+    --tqbd-op-c: #c8673a;
+    --radius-lg: 12px;
+    --radius-md: 8px;
+    --radius-sm: 5px;
+    --shadow-card: 0 2px 10px rgba(44, 36, 22, 0.06);
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--tqbd-bg);
+    color: var(--tqbd-text);
+    font-family: "Montserrat", Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .sim-app {
+    max-width: 1460px;
+    margin: 0 auto;
+    padding: 14px 16px 32px;
+  }
+
+  /* Header */
+  .sim-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 16px;
+    margin-bottom: 10px;
+    background: var(--tqbd-surface);
+    border: 1px solid var(--tqbd-border);
+    border-left: 5px solid var(--tqbd-primary);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+
+  .sim-left-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .sim-title-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .sim-logo {
+    height: 36px;
+    width: auto;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+
+  .sim-title {
+    margin: 0;
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 22px;
+    line-height: 1.15;
+    color: var(--tqbd-primary);
+  }
+
+  .sim-title span {
+    color: var(--tqbd-text);
+    border-bottom: 3px solid var(--tqbd-alert);
+    padding-bottom: 1px;
+  }
+
+  .sim-right-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 6px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .sim-brand-caption {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--tqbd-label);
+    letter-spacing: 0.15px;
+    max-width: 280px;
+    line-height: 1.4;
+  }
+
+  .guide-links {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .guide-link-btn {
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--tqbd-border);
+    background: var(--tqbd-bg);
+    color: var(--tqbd-primary);
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .guide-link-btn:hover {
+    background: var(--tqbd-primary);
+    border-color: var(--tqbd-primary);
+    color: var(--tqbd-bg);
+  }
+
+  .guide-link-btn.learner {
+    color: #3d593d;
+    border-color: rgba(92, 122, 92, 0.55);
+  }
+
+  .guide-link-btn.learner:hover {
+    background: var(--tqbd-accent);
+    border-color: var(--tqbd-accent);
+    color: var(--tqbd-bg);
+  }
+
+  .sim-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Buttons */
+  .btn {
+    appearance: none;
+    border: 1px solid var(--tqbd-border);
+    background: var(--tqbd-bg);
+    color: var(--tqbd-text);
+    font-family: "Montserrat", Arial, sans-serif;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: var(--tqbd-muted);
+    border-color: var(--tqbd-primary);
+  }
+
+  .btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: var(--tqbd-primary);
+    border-color: var(--tqbd-primary);
+    color: var(--tqbd-bg);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: #734c20;
+    border-color: #734c20;
+  }
+
+  .btn-accent {
+    background: var(--tqbd-accent);
+    border-color: var(--tqbd-accent);
+    color: var(--tqbd-bg);
+  }
+
+  .btn-accent:hover:not(:disabled) {
+    background: #4b654b;
+    border-color: #4b654b;
+  }
+
+  .btn-icon {
+    padding: 3px 8px;
+    font-size: 10.5px;
+    font-weight: 700;
+    border-radius: 6px;
+    color: var(--tqbd-label);
+  }
+
+  .btn-icon:hover {
+    color: var(--tqbd-primary);
+  }
+
+  .btn-sm {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+
+  /* Unit Toggle Pill */
+  .unit-toggle {
+    display: inline-flex;
+    align-items: center;
+    background: var(--tqbd-muted);
+    border: 1px solid var(--tqbd-border);
+    border-radius: var(--radius-md);
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .unit-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--tqbd-label);
+    font-family: "Lato", Arial, sans-serif;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 4px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .unit-btn.active {
+    background: var(--tqbd-primary);
+    color: var(--tqbd-bg);
+  }
+
+  /* Scenarios Bar */
+  .scenarios-bar {
+    background: var(--tqbd-surface);
+    border: 1px solid var(--tqbd-border);
+    border-radius: var(--radius-lg);
+    padding: 9px 14px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .scenarios-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .scenarios-label {
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--tqbd-primary);
+    margin-right: 4px;
+  }
+
+  .scenario-btn {
+    appearance: none;
+    border: 1px solid var(--tqbd-border);
+    background: var(--tqbd-bg);
+    color: var(--tqbd-text);
+    font-family: "Montserrat", Arial, sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .scenario-btn:hover {
+    background: var(--tqbd-muted);
+    border-color: var(--tqbd-primary);
+  }
+
+  .scenario-btn.active {
+    background: var(--tqbd-primary);
+    border-color: var(--tqbd-primary);
+    color: var(--tqbd-bg);
+  }
+
+  .scenario-note {
+    font-size: 11.5px;
+    color: var(--tqbd-label);
+    padding-top: 2px;
+  }
+
+  .scenario-note strong {
+    color: var(--tqbd-text);
+  }
+
+  /* Cards & Grid Layout */
+  .card {
+    background: var(--tqbd-surface);
+    border: 1px solid var(--tqbd-border);
+    border-radius: var(--radius-lg);
+    padding: 12px 14px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .card-header-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .card-title {
+    margin: 0;
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 14px;
+    color: var(--tqbd-primary);
+    letter-spacing: 0.1px;
+  }
+
+  .card-subtitle {
+    display: block;
+    font-size: 11px;
+    color: var(--tqbd-label);
+    margin-top: 1px;
+  }
+
+  .grid-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.15fr) minmax(320px, 0.92fr);
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .grid-2col {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .grid-2col-wide-left {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr);
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  /* Status Pills */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+
+  .pill-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .pill-good {
+    background: rgba(92, 122, 92, 0.14);
+    color: #3b583b;
+    border-color: rgba(92, 122, 92, 0.4);
+  }
+
+  .pill-warn {
+    background: rgba(212, 146, 74, 0.18);
+    color: #8b5516;
+    border-color: rgba(212, 146, 74, 0.5);
+  }
+
+  .pill-bad {
+    background: rgba(216, 68, 38, 0.13);
+    color: #a82e15;
+    border-color: rgba(216, 68, 38, 0.42);
+  }
+
+  /* Canvas Wrappers */
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    height: 255px;
+    background: var(--tqbd-bg);
+    border: 1px solid var(--tqbd-secondary);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .canvas-wrap.tall {
+    height: 270px;
+  }
+
+  .canvas-wrap.medium {
+    height: 230px;
+  }
+
+  .canvas-wrap canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .legend-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 7px;
+    font-size: 10.5px;
+    color: var(--tqbd-label);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .legend-swatch {
+    width: 14px;
+    height: 3px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+
+  .legend-swatch.box {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+  }
+
+  .legend-swatch.dashed {
+    border-top: 2px dashed #5c7a5c;
+    height: 0;
+  }
+
+  /* Inline Metric Strip under Charts */
+  .metric-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .metric-strip.cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .metric-box {
+    background: var(--tqbd-bg);
+    border: 1px solid var(--tqbd-secondary);
+    border-radius: var(--radius-sm);
+    padding: 5px 7px;
+    text-align: center;
+  }
+
+  .metric-label {
+    font-size: 9.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.35px;
+    color: var(--tqbd-label);
+    display: block;
+  }
+
+  .metric-val {
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 14px;
+    color: var(--tqbd-text);
+    display: block;
+    margin-top: 1px;
+  }
+
+  .metric-val.good { color: #3b583b; }
+  .metric-val.warn { color: #9a5d14; }
+  .metric-val.bad  { color: #b53218; }
+
+  .metric-sub {
+    font-size: 9.5px;
+    color: var(--tqbd-label);
+    display: block;
+  }
+
+  /* Controls & Sliders */
+  .gage-quick-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    margin-bottom: 9px;
+  }
+
+  .gage-chip {
+    appearance: none;
+    border: 1px solid var(--tqbd-border);
+    background: var(--tqbd-bg);
+    color: var(--tqbd-text);
+    font-family: "Montserrat", Arial, sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 5px 4px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    text-align: center;
+    line-height: 1.25;
+    transition: all 0.15s ease;
+  }
+
+  .gage-chip span {
+    display: block;
+    font-weight: 500;
+    font-size: 9.5px;
+    color: var(--tqbd-label);
+  }
+
+  .gage-chip:hover {
+    border-color: var(--tqbd-primary);
+    background: var(--tqbd-muted);
+  }
+
+  .gage-chip.active {
+    background: var(--tqbd-primary);
+    border-color: var(--tqbd-primary);
+    color: var(--tqbd-bg);
+  }
+
+  .gage-chip.active span {
+    color: rgba(250, 247, 242, 0.85);
+  }
+
+  .slider-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .slider-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .slider-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 11px;
+  }
+
+  .slider-name {
+    font-weight: 700;
+    color: var(--tqbd-text);
+  }
+
+  .slider-readout {
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 11.5px;
+    color: var(--tqbd-primary);
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--tqbd-primary);
+    margin: 0;
+    cursor: pointer;
+    height: 16px;
+  }
+
+  .break-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--tqbd-border);
+  }
+
+  .break-label {
+    grid-column: 1 / -1;
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--tqbd-terracotta);
+    margin-bottom: 1px;
+  }
+
+  .btn-break {
+    font-size: 10.5px;
+    padding: 4px 7px;
+    justify-content: center;
+    border-color: rgba(200, 103, 58, 0.45);
+    color: #8a3717;
+    background: rgba(216, 68, 38, 0.05);
+  }
+
+  .btn-break:hover {
+    background: rgba(216, 68, 38, 0.13);
+    border-color: var(--tqbd-terracotta);
+  }
+
+  /* Scorecard & Tables */
+  .scorecard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .score-tile {
+    background: var(--tqbd-bg);
+    border: 1px solid var(--tqbd-secondary);
+    border-left: 4px solid var(--tqbd-primary);
+    border-radius: var(--radius-md);
+    padding: 8px 10px;
+  }
+
+  .score-tile.good { border-left-color: var(--tqbd-accent); }
+  .score-tile.warn { border-left-color: var(--tqbd-chart); }
+  .score-tile.bad  { border-left-color: var(--tqbd-terracotta); }
+
+  .score-tile-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--tqbd-label);
+  }
+
+  .score-tile-val {
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 20px;
+    line-height: 1.15;
+    color: var(--tqbd-text);
+    margin: 2px 0;
+  }
+
+  .score-tile-note {
+    font-size: 10.5px;
+    color: var(--tqbd-label);
+  }
+
+  .callout-box {
+    background: var(--tqbd-bg);
+    border: 1px solid var(--tqbd-secondary);
+    border-left: 4px solid var(--tqbd-alert);
+    border-radius: var(--radius-md);
+    padding: 8px 10px;
+    font-size: 11.5px;
+    color: var(--tqbd-text);
+    margin-top: 8px;
+  }
+
+  .callout-box.good {
+    border-left-color: var(--tqbd-accent);
+  }
+
+  .callout-box strong {
+    color: var(--tqbd-primary);
+  }
+
+  /* Data / ANOVA Tables */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--tqbd-secondary);
+    border-radius: var(--radius-md);
+    background: var(--tqbd-bg);
+  }
+
+  table.sim-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5px;
+  }
+
+  table.sim-table th,
+  table.sim-table td {
+    padding: 5px 8px;
+    border-bottom: 1px solid var(--tqbd-muted);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  table.sim-table th:first-child,
+  table.sim-table td:first-child {
+    text-align: left;
+    font-weight: 700;
+  }
+
+  table.sim-table th {
+    background: var(--tqbd-muted);
+    color: var(--tqbd-primary);
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+
+  table.sim-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  table.sim-table tr.row-highlight td {
+    background: rgba(139, 94, 42, 0.08);
+    font-weight: 700;
+  }
+
+  .p-sig {
+    color: var(--tqbd-terracotta);
+    font-weight: 700;
+  }
+
+  /* Editable 90-Reading Table */
+  .study-table-wrap {
+    max-height: 360px;
+    overflow: auto;
+    border: 1px solid var(--tqbd-secondary);
+    border-radius: var(--radius-md);
+    background: var(--tqbd-bg);
+  }
+
+  table.data-grid {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+  }
+
+  table.data-grid th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--tqbd-muted);
+    color: var(--tqbd-primary);
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    padding: 5px 6px;
+    border-bottom: 1px solid var(--tqbd-border);
+    border-right: 1px solid var(--tqbd-secondary);
+    text-align: center;
+  }
+
+  table.data-grid th.op-a { border-top: 3px solid var(--tqbd-op-a); }
+  table.data-grid th.op-b { border-top: 3px solid var(--tqbd-op-b); }
+  table.data-grid th.op-c { border-top: 3px solid var(--tqbd-op-c); }
+
+  table.data-grid td {
+    padding: 2px 4px;
+    border-bottom: 1px solid var(--tqbd-muted);
+    border-right: 1px solid var(--tqbd-muted);
+    text-align: center;
+  }
+
+  table.data-grid td.part-cell {
+    font-weight: 700;
+    color: var(--tqbd-primary);
+    background: rgba(237, 230, 216, 0.45);
+  }
+
+  table.data-grid td.true-cell {
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 700;
+    color: var(--tqbd-accent);
+    background: rgba(92, 122, 92, 0.07);
+  }
+
+  .cell-input {
+    width: 62px;
+    padding: 3px 4px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--tqbd-text);
+    font-family: "Montserrat", Arial, sans-serif;
+    font-size: 11px;
+    text-align: right;
+  }
+
+  .cell-input:hover {
+    border-color: var(--tqbd-border);
+    background: #fff;
+  }
+
+  .cell-input:focus {
+    outline: none;
+    border-color: var(--tqbd-primary);
+    background: #fff;
+  }
+
+  .cell-input.edited {
+    background: rgba(216, 68, 38, 0.12);
+    border-color: var(--tqbd-terracotta);
+    font-weight: 700;
+  }
+
+  /* Accuracy / Linearity / Stability Reference Cards */
+  .concept-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 6px;
+  }
+
+  .concept-card {
+    background: var(--tqbd-bg);
+    border: 1px solid var(--tqbd-secondary);
+    border-radius: var(--radius-md);
+    padding: 9px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .concept-card h3 {
+    margin: 0;
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 12.5px;
+    color: var(--tqbd-primary);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .concept-tag {
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: var(--tqbd-muted);
+    color: var(--tqbd-label);
+  }
+
+  .concept-card p {
+    margin: 0;
+    font-size: 11px;
+    color: var(--tqbd-text);
+    line-height: 1.45;
+  }
+
+  .concept-svg {
+    width: 100%;
+    height: 74px;
+    background: var(--tqbd-surface);
+    border: 1px solid var(--tqbd-muted);
+    border-radius: 5px;
+  }
+
+  /* Toggle Switch for Chart Tabs */
+  .mini-tabs {
+    display: inline-flex;
+    background: var(--tqbd-muted);
+    border-radius: 6px;
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .mini-tab {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--tqbd-label);
+    font-family: "Montserrat", Arial, sans-serif;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+
+  .mini-tab.active {
+    background: var(--tqbd-bg);
+    color: var(--tqbd-primary);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
+
+  .section-divider {
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--tqbd-label);
+    margin: 14px 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--tqbd-border);
+  }
+
+  .sim-footer {
+    margin-top: 18px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--tqbd-label);
+  }
+
+  @media (max-width: 1160px) {
+    .grid-top {
+      grid-template-columns: 1fr 1fr;
+    }
+    .grid-top > :last-child {
+      grid-column: 1 / -1;
+    }
+    .grid-2col-wide-left {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 820px) {
+    .sim-header {
+      grid-template-columns: 1fr;
+    }
+    .sim-right-brand {
+      align-items: flex-start;
+      text-align: left;
+    }
+    .grid-top,
+    .grid-2col,
+    .concept-grid {
+      grid-template-columns: 1fr;
+    }
+    .metric-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>
+</head>
+<body>
+<div class="sim-app">
+  <!-- Header -->
+  <header class="sim-header">
+    <div class="sim-left-group">
+      <div class="sim-title-row">
+        <img class="sim-logo" src="tqbd-logo-header.png" alt="The Quality Breakdown Logo" onerror="this.style.display='none'" />
+        <h1 class="sim-title">Measurement Systems Analysis <span>(MSA) Simulator</span></h1>
+      </div>
+      <div class="sim-actions">
+        <button class="btn btn-primary" id="btnNewStudy" type="button">New Random Study</button>
+        <button class="btn btn-accent" id="btnResetCapable" type="button">Reset to Capable Gage</button>
+        <button class="btn" id="btnExportCSV" type="button">Export Minitab CSV (90 Rows)</button>
+        <button class="btn" id="btnClearOverrides" type="button" disabled>Clear Manual Edits (<span id="overrideCount">0</span>)</button>
+        <div class="unit-toggle" role="group" aria-label="Measurement Units">
+          <button type="button" class="unit-btn active" data-unit="mm">mm</button>
+          <button type="button" class="unit-btn" data-unit="in">in</button>
+        </div>
+      </div>
+    </div>
+    <div class="sim-right-brand">
+      <span class="sim-brand-caption">Crossed Variable Gage R&amp;R (ANOVA) &bull; Bore Diameter (<span id="headerUnitLabel">mm</span>)<br />10 Parts &times; 3 Operators &times; 3 Trials = 90 Readings</span>
+      <div class="guide-links">
+        <a class="guide-link-btn" href="instructor-guide.html" target="_blank" rel="noopener">Instructor Guide</a>
+        <a class="guide-link-btn learner" href="learner-guide.html" target="_blank" rel="noopener">Learner Guide</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Preset Teaching Scenarios -->
+  <section class="scenarios-bar" aria-label="Preset Teaching Scenarios">
+    <div class="scenarios-row">
+      <span class="scenarios-label">Teaching Scenarios:</span>
+      <button type="button" class="scenario-btn active" data-scenario="capable">Capable Gage (Micrometer)</button>
+      <button type="button" class="scenario-btn" data-scenario="resolution">Poor Resolution (Ruler / Chunky)</button>
+      <button type="button" class="scenario-btn" data-scenario="repeatability">Worn Gage (Repeatability)</button>
+      <button type="button" class="scenario-btn" data-scenario="reproducibility">SOP Gap (Reproducibility)</button>
+      <button type="button" class="scenario-btn" data-scenario="interaction">Part &times; Operator Interaction</button>
+      <button type="button" class="scenario-btn" data-scenario="bias">Biased Gage (Calibration Offset)</button>
+      <button type="button" class="scenario-btn" data-scenario="narrow_parts">Narrow Part Sample Trap</button>
+      <button type="button" class="scenario-btn" data-scenario="good_proc_bad_gage">Good Process, Bad Gage</button>
+    </div>
+    <div class="scenario-note" id="scenarioNote">
+      <strong>Capable Gage (Micrometer):</strong> Fine 0.001 mm resolution, zero bias, tight repeatability &amp; reproducibility. %GRR &lt; 10%, ndc &ge; 5, and observed capability closely matches true capability.
+    </div>
+  </section>
+
+  <!-- TOP ROW: Histogram & Tail Extension | Gage Performance Curve | Controls -->
+  <section class="grid-top">
+    <!-- Card 1: Resolution Histogram & True vs Observed Capability -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Measurement Histogram &amp; Tail Extension</h2>
+          <span class="card-subtitle">How Resolution Quantizes Data &amp; Gage Error Extends Capability Tails</span>
+        </div>
+        <div class="card-header-right">
+          <span class="pill pill-good" id="resStatusPill"><span class="pill-dot"></span>Fine Resolution</span>
+          <button type="button" class="btn btn-icon" data-dl-chart="histCanvas" data-dl-title="MSA Measurement Histogram" title="Download PNG">PNG</button>
+        </div>
+      </div>
+      <div class="canvas-wrap tall">
+        <canvas id="histCanvas"></canvas>
+      </div>
+      <div class="legend-bar">
+        <span class="legend-item"><span class="legend-swatch box" style="background:#d4924a;border:1px solid #8b5e2a"></span>90 Observed Readings (Quantized)</span>
+        <span class="legend-item"><span class="legend-swatch dashed"></span>True Process Curve</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#2c2416"></span>Observed Curve (Inflated + Biased)</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#D84426"></span>LSL / USL</span>
+      </div>
+      <div class="metric-strip">
+        <div class="metric-box">
+          <span class="metric-label">True Cpk</span>
+          <span class="metric-val" id="mTrueCpk">1.33</span>
+          <span class="metric-sub" id="mTrueCp">Cp: 1.33</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">Observed Cpk</span>
+          <span class="metric-val" id="mObsCpk">1.32</span>
+          <span class="metric-sub" id="mObsCp">Cp: 1.32</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">Unique Values</span>
+          <span class="metric-val" id="mUniqueVals">54</span>
+          <span class="metric-sub" id="mResRatio">0.7% of 6&sigma;</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">Observed Bias</span>
+          <span class="metric-val" id="mObsBias">0.000</span>
+          <span class="metric-sub" id="mObsBiasUnit">mm vs. True</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2: Gage Performance Curve (Alpha & Beta Risk) -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Gage Performance Curve (&alpha; &amp; &beta; Risk)</h2>
+          <span class="card-subtitle">Probability of Accepting a Bore vs. True Bore Diameter</span>
+        </div>
+        <div class="card-header-right">
+          <span class="pill pill-good" id="riskStatusPill"><span class="pill-dot"></span>Low Risk</span>
+          <button type="button" class="btn btn-icon" data-dl-chart="gpcCanvas" data-dl-title="Gage Performance Curve" title="Download PNG">PNG</button>
+        </div>
+      </div>
+      <div class="canvas-wrap tall">
+        <canvas id="gpcCanvas"></canvas>
+      </div>
+      <div class="legend-bar">
+        <span class="legend-item"><span class="legend-swatch dashed"></span>Ideal Gage (Step)</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#8b5e2a"></span>Actual Gage P(Accept)</span>
+        <span class="legend-item"><span class="legend-swatch box" style="background:rgba(212,146,74,0.45);border:1px solid #c8673a"></span>&alpha; False Reject Zone</span>
+        <span class="legend-item"><span class="legend-swatch box" style="background:rgba(216,68,38,0.35);border:1px solid #D84426"></span>&beta; False Accept Zone</span>
+      </div>
+      <div class="metric-strip">
+        <div class="metric-box">
+          <span class="metric-label">Producer Risk (&alpha;)</span>
+          <span class="metric-val" id="mAlphaRisk">0.01%</span>
+          <span class="metric-sub">False Rejects</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">Consumer Risk (&beta;)</span>
+          <span class="metric-val" id="mBetaRisk">0.00%</span>
+          <span class="metric-sub">False Accepts</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">True OOS</span>
+          <span class="metric-val" id="mTruePPM">63</span>
+          <span class="metric-sub">PPM</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">Observed OOS</span>
+          <span class="metric-val" id="mObsPPM">72</span>
+          <span class="metric-sub">PPM (Tail Ext.)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3: Controls & Break the Gage -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Bore Gage &amp; Process Controls</h2>
+          <span class="card-subtitle">Nominal Bore: <span id="nomReadout">10.000 mm</span> &bull; Spec: <span id="specReadout">9.900 – 10.100 mm</span></span>
+        </div>
+      </div>
+
+      <div class="gage-quick-row" role="group" aria-label="Gage Resolution Presets">
+        <button type="button" class="gage-chip active" data-res-idx="0" id="chipRes0">Micrometer<span>0.001 mm</span></button>
+        <button type="button" class="gage-chip" data-res-idx="3" id="chipRes3">Caliper<span>0.010 mm</span></button>
+        <button type="button" class="gage-chip" data-res-idx="5" id="chipRes5">Coarse Gage<span>0.050 mm</span></button>
+        <button type="button" class="gage-chip" data-res-idx="6" id="chipRes6">Ruler<span>0.100 mm</span></button>
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-item">
+          <div class="slider-top">
+            <label class="slider-name" for="slRes">Resolution / Discrimination</label>
+            <span class="slider-readout" id="valRes">0.001 mm (Micrometer)</span>
+          </div>
+          <input type="range" id="slRes" min="0" max="6" step="1" value="0" />
+        </div>
+
+        <div class="slider-item">
+          <div class="slider-top">
+            <label class="slider-name" for="slRepeat">Repeatability (&sigma;<sub>EV</sub> — Gage Noise)</label>
+            <span class="slider-readout" id="valRepeat">0.0015 mm</span>
+          </div>
+          <input type="range" id="slRepeat" min="0.0002" max="0.0250" step="0.0002" value="0.0015" />
+        </div>
+
+        <div class="slider-item">
+          <div class="slider-top">
+            <label class="slider-name" for="slRepro">Reproducibility (Operator Spread)</label>
+            <span class="slider-readout" id="valRepro">0.0008 mm</span>
+          </div>
+          <input type="range" id="slRepro" min="0" max="0.0250" step="0.0002" value="0.0008" />
+        </div>
+
+        <div class="slider-item">
+          <div class="slider-top">
+            <label class="slider-name" for="slInter">Part &times; Operator Interaction</label>
+            <span class="slider-readout" id="valInter">0.0000 mm</span>
+          </div>
+          <input type="range" id="slInter" min="0" max="0.0200" step="0.0002" value="0" />
+        </div>
+
+        <div class="slider-item">
+          <div class="slider-top">
+            <label class="slider-name" for="slBias">Gage Bias (Calibration Offset)</label>
+            <span class="slider-readout" id="valBias">0.000 mm</span>
+          </div>
+          <input type="range" id="slBias" min="-0.060" max="0.060" step="0.001" value="0" />
+        </div>
+
+        <div class="slider-item">
+          <div class="slider-top">
+            <label class="slider-name" for="slPart">True Part-to-Part Spread (&sigma;<sub>Part</sub>)</label>
+            <span class="slider-readout" id="valPart">0.0250 mm</span>
+          </div>
+          <input type="range" id="slPart" min="0.0050" max="0.0450" step="0.0005" value="0.0250" />
+        </div>
+
+        <div class="slider-item">
+          <div class="slider-top">
+            <label class="slider-name" for="slTol">Spec Tolerance Width (USL &minus; LSL)</label>
+            <span class="slider-readout" id="valTol">0.200 mm (&plusmn;0.100)</span>
+          </div>
+          <input type="range" id="slTol" min="0.080" max="0.320" step="0.010" value="0.200" />
+        </div>
+      </div>
+
+      <div class="break-grid">
+        <span class="break-label">Break the Gage! (Quick Injectors)</span>
+        <button type="button" class="btn btn-break" id="btnBreakRes">Switch to Ruler (0.10)</button>
+        <button type="button" class="btn btn-break" id="btnBreakBias">Add +0.035 mm Bias</button>
+        <button type="button" class="btn btn-break" id="btnBreakOutlier">Inject 1 Typo Outlier</button>
+        <button type="button" class="btn btn-break" id="btnBreakNarrow">Shrink Part Sample</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider">AIAG Crossed Gage R&amp;R Six-Pack (ANOVA Method)</div>
+
+  <!-- ROW 2: Components of Variation | AIAG Scorecard -->
+  <section class="grid-2col-wide-left">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Components of Variation</h2>
+          <span class="card-subtitle">%Contribution (Variance), %Study Variation (6&sigma;), and %Tolerance</span>
+        </div>
+        <div class="card-header-right">
+          <button type="button" class="btn btn-icon" data-dl-chart="compCanvas" data-dl-title="Components of Variation" title="Download PNG">PNG</button>
+        </div>
+      </div>
+      <div class="canvas-wrap medium">
+        <canvas id="compCanvas"></canvas>
+      </div>
+      <div class="legend-bar">
+        <span class="legend-item"><span class="legend-swatch box" style="background:#8b5e2a"></span>%Contribution</span>
+        <span class="legend-item"><span class="legend-swatch box" style="background:#d4924a"></span>%Study Variation</span>
+        <span class="legend-item"><span class="legend-swatch box" style="background:#5c7a5c"></span>%Tolerance</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#5c7a5c"></span>10% Acceptable</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#D84426"></span>30% Unacceptable</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">AIAG MSA Scorecard</h2>
+          <span class="card-subtitle">Decision Guidelines (&lt;10% Pass &bull; 10–30% Marginal &bull; &gt;30% Fail)</span>
+        </div>
+        <div class="card-header-right">
+          <span class="pill pill-good" id="msaVerdictPill"><span class="pill-dot"></span>Acceptable</span>
+        </div>
+      </div>
+
+      <div class="scorecard-grid">
+        <div class="score-tile good" id="tileGrrSV">
+          <div class="score-tile-label">Total Gage R&amp;R (%SV)</div>
+          <div class="score-tile-val" id="scGrrSV">6.8%</div>
+          <div class="score-tile-note" id="scGrrSVNote">Acceptable (&lt;10%)</div>
+        </div>
+        <div class="score-tile good" id="tileGrrTol">
+          <div class="score-tile-label">Total Gage R&amp;R (%Tol)</div>
+          <div class="score-tile-val" id="scGrrTol">5.1%</div>
+          <div class="score-tile-note" id="scGrrTolNote">Acceptable (&lt;10%)</div>
+        </div>
+        <div class="score-tile good" id="tileNdc">
+          <div class="score-tile-label">Distinct Categories (ndc)</div>
+          <div class="score-tile-val" id="scNdc">20</div>
+          <div class="score-tile-note" id="scNdcNote">Target &ge; 5 (AIAG)</div>
+        </div>
+        <div class="score-tile good" id="tileRes">
+          <div class="score-tile-label">Resolution Check</div>
+          <div class="score-tile-val" id="scResRatio">0.7%</div>
+          <div class="score-tile-note" id="scResNote">Rule of 10: &le;10% of 6&sigma;</div>
+        </div>
+      </div>
+
+      <div class="callout-box good" id="msaDiagnosticBox">
+        <strong>Diagnostic:</strong> Measurement system is capable. Repeatability and Reproducibility are well within AIAG limits, and gage resolution cleanly resolves part-to-part variation.
+      </div>
+    </div>
+  </section>
+
+  <!-- ROW 3: R-Chart by Operator | X-bar Chart by Operator -->
+  <section class="grid-2col">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">R-Chart by Operator (Repeatability)</h2>
+          <span class="card-subtitle">Within-Cell Trial Ranges &bull; All points should be BELOW UCL<sub>R</sub></span>
+        </div>
+        <div class="card-header-right">
+          <span class="pill pill-good" id="rChartPill"><span class="pill-dot"></span>In Control</span>
+          <button type="button" class="btn btn-icon" data-dl-chart="rCanvas" data-dl-title="R-Chart by Operator" title="Download PNG">PNG</button>
+        </div>
+      </div>
+      <div class="canvas-wrap medium">
+        <canvas id="rCanvas"></canvas>
+      </div>
+      <div class="legend-bar">
+        <span class="legend-item"><span class="legend-swatch" style="background:#8b5e2a"></span>Range (R)</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#5c7a5c"></span>R-Bar (<span id="rBarReadout">0.0025</span>)</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#D84426"></span>UCL<sub>R</sub> (<span id="uclRReadout">0.0064</span>)</span>
+        <span class="legend-item" id="rDistinctReadout" style="margin-left:auto;font-weight:700;color:var(--tqbd-primary)">Distinct R Levels: 12</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">X-Bar Chart by Operator (Part Detection)</h2>
+          <span class="card-subtitle">Unlike SPC, you <strong>WANT &ge;50% of points OUTSIDE</strong> control limits!</span>
+        </div>
+        <div class="card-header-right">
+          <span class="pill pill-good" id="xbarChartPill"><span class="pill-dot"></span>93% Outside</span>
+          <button type="button" class="btn btn-icon" data-dl-chart="xbarCanvas" data-dl-title="X-Bar Chart by Operator" title="Download PNG">PNG</button>
+        </div>
+      </div>
+      <div class="canvas-wrap medium">
+        <canvas id="xbarCanvas"></canvas>
+      </div>
+      <div class="legend-bar">
+        <span class="legend-item"><span class="legend-swatch" style="background:#8b5e2a"></span>Part Mean (X-Bar)</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#5c7a5c"></span>Grand Mean (<span id="xDoubleBarReadout">10.000</span>)</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#D84426"></span>UCL / LCL (&plusmn;A<sub>2</sub>R&#772;)</span>
+        <span class="legend-item" id="xbarOutsideReadout" style="margin-left:auto;font-weight:700;color:var(--tqbd-accent)">28 / 30 Outside Limits</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROW 4: Part x Operator Interaction | Measurements by Part / Operator -->
+  <section class="grid-2col">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Part &times; Operator Interaction Plot</h2>
+          <span class="card-subtitle">Parallel lines = consistent operators &bull; Crossing lines = interaction</span>
+        </div>
+        <div class="card-header-right">
+          <span class="pill pill-good" id="interPill"><span class="pill-dot"></span>No Interaction</span>
+          <button type="button" class="btn btn-icon" data-dl-chart="interCanvas" data-dl-title="Part x Operator Interaction" title="Download PNG">PNG</button>
+        </div>
+      </div>
+      <div class="canvas-wrap medium">
+        <canvas id="interCanvas"></canvas>
+      </div>
+      <div class="legend-bar">
+        <span class="legend-item"><span class="legend-swatch" style="background:#8b5e2a"></span>Operator A</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#5c7a5c"></span>Operator B</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#c8673a"></span>Operator C</span>
+        <span class="legend-item"><span class="legend-swatch dashed"></span>True Part Bore</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title" id="byChartTitle">Measurements by Part</h2>
+          <span class="card-subtitle" id="byChartSub">Observed readings vs. True Part Reference across Parts 1–10</span>
+        </div>
+        <div class="card-header-right">
+          <div class="mini-tabs" role="tablist">
+            <button type="button" class="mini-tab active" data-byview="part">By Part</button>
+            <button type="button" class="mini-tab" data-byview="operator">By Operator</button>
+          </div>
+          <button type="button" class="btn btn-icon" data-dl-chart="byCanvas" data-dl-title="Measurements Breakdown" title="Download PNG">PNG</button>
+        </div>
+      </div>
+      <div class="canvas-wrap medium">
+        <canvas id="byCanvas"></canvas>
+      </div>
+      <div class="legend-bar" id="byLegend">
+        <span class="legend-item"><span class="legend-swatch box" style="background:#d4924a;border-radius:50%"></span>Individual Readings (9/part)</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#8b5e2a"></span>Part Mean</span>
+        <span class="legend-item"><span class="legend-swatch box" style="background:#5c7a5c;border-radius:50%"></span>True Reference Value</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROW 5: Two-Way ANOVA Table & Variance Components -->
+  <section class="grid-2col">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Two-Way ANOVA Table (Crossed)</h2>
+          <span class="card-subtitle">AIAG / Minitab pooling rule: Part &times; Op pooled if p &gt; 0.25</span>
+        </div>
+        <div class="card-header-right">
+          <span class="pill pill-good" id="poolStatusPill">Interaction Pooled</span>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="sim-table" id="anovaTable">
+          <thead>
+            <tr>
+              <th>Source</th>
+              <th>DF</th>
+              <th>SS</th>
+              <th>MS</th>
+              <th>F</th>
+              <th>p-value</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Gage R&amp;R Variance Components</h2>
+          <span class="card-subtitle">Study Variation = 6 &times; &sigma; &bull; Tolerance = <span id="varTolReadout">0.200 mm</span></span>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="sim-table" id="varCompTable">
+          <thead>
+            <tr>
+              <th>Source</th>
+              <th>VarComp</th>
+              <th>%Contrib</th>
+              <th>StdDev (&sigma;)</th>
+              <th>StudyVar (6&sigma;)</th>
+              <th>%SV</th>
+              <th>%Tol</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROW 6: Accuracy Concepts (Bias, Linearity, Stability) -->
+  <section class="card" style="margin-bottom:12px;">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Beyond Gage R&amp;R: Understanding Location Error (Bias, Linearity &amp; Stability)</h2>
+        <span class="card-subtitle">Gage R&amp;R measures <strong>Precision</strong> (spread). A gage can pass %GRR &lt; 10% and still fail <strong>Accuracy</strong>!</span>
+      </div>
+    </div>
+    <div class="concept-grid">
+      <div class="concept-card">
+        <h3>Bias <span class="concept-tag">Interactive Above</span></h3>
+        <svg class="concept-svg" viewBox="0 0 240 74" aria-label="Bias diagram">
+          <line x1="18" y1="58" x2="222" y2="58" stroke="#c8b89a" stroke-width="1.5" />
+          <line x1="95" y1="12" x2="95" y2="62" stroke="#5c7a5c" stroke-width="2" stroke-dasharray="4 3" />
+          <path d="M110,58 Q138,10 166,58" fill="rgba(216,68,38,0.18)" stroke="#D84426" stroke-width="2" />
+          <line x1="138" y1="22" x2="138" y2="62" stroke="#D84426" stroke-width="1.5" />
+          <line x1="97" y1="34" x2="136" y2="34" stroke="#2c2416" stroke-width="1.5" />
+          <text x="64" y="18" font-size="9" font-weight="700" fill="#5c7a5c">True Ref</text>
+          <text x="104" y="30" font-size="9" font-weight="700" fill="#2c2416">Bias</text>
+          <text x="145" y="18" font-size="9" font-weight="700" fill="#D84426">Obs. Mean</text>
+        </svg>
+        <p><strong>Constant offset</strong> between the average observed measurement and a known reference master. Try the <em>Biased Gage</em> scenario above: %GRR stays green, yet Observed Cpk drops and &alpha;/&beta; risk becomes asymmetric!</p>
+      </div>
+
+      <div class="concept-card">
+        <h3>Linearity <span class="concept-tag">Across Range</span></h3>
+        <svg class="concept-svg" viewBox="0 0 240 74" aria-label="Linearity diagram">
+          <line x1="20" y1="40" x2="220" y2="40" stroke="#5c7a5c" stroke-width="1.5" stroke-dasharray="4 3" />
+          <line x1="26" y1="56" x2="214" y2="18" stroke="#c8673a" stroke-width="2.2" />
+          <circle cx="48" cy="52" r="3" fill="#8b5e2a" />
+          <circle cx="95" cy="42" r="3" fill="#8b5e2a" />
+          <circle cx="145" cy="31" r="3" fill="#8b5e2a" />
+          <circle cx="195" cy="22" r="3" fill="#8b5e2a" />
+          <text x="22" y="14" font-size="8.5" font-weight="700" fill="#7a6a52">Bias = 0 (Ideal)</text>
+          <text x="142" y="64" font-size="8.5" font-weight="700" fill="#7a6a52">Small Bore &rarr; Large Bore</text>
+        </svg>
+        <p><strong>Change in Bias across the gage's operating range.</strong> For example, a bore gage might read accurately at 9.90 mm but drift +0.02 mm high at 10.10 mm. Evaluated by measuring 5+ master parts spanning the process range.</p>
+      </div>
+
+      <div class="concept-card">
+        <h3>Stability <span class="concept-tag">Over Time</span></h3>
+        <svg class="concept-svg" viewBox="0 0 240 74" aria-label="Stability diagram">
+          <line x1="20" y1="38" x2="220" y2="38" stroke="#5c7a5c" stroke-width="1.5" stroke-dasharray="4 3" />
+          <line x1="20" y1="18" x2="220" y2="18" stroke="#D84426" stroke-width="1" stroke-dasharray="2 2" />
+          <polyline points="28,40 58,36 88,39 118,34 148,29 178,22 208,14" fill="none" stroke="#8b5e2a" stroke-width="2" />
+          <circle cx="28" cy="40" r="2.6" fill="#8b5e2a" />
+          <circle cx="88" cy="39" r="2.6" fill="#8b5e2a" />
+          <circle cx="148" cy="29" r="2.6" fill="#8b5e2a" />
+          <circle cx="208" cy="14" r="3.2" fill="#D84426" />
+          <text x="24" y="14" font-size="8.5" font-weight="700" fill="#D84426">UCL</text>
+          <text x="145" y="64" font-size="8.5" font-weight="700" fill="#7a6a52">Time (Days / Weeks) &rarr;</text>
+        </svg>
+        <p><strong>Change in Bias or variation over time</strong> due to gage wear, temperature shifts, or calibration drift. Monitored by measuring a single master artifact on a regular X-bar &amp; R control chart.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROW 7: Full 90-Reading Study Data Table -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Full Gage R&amp;R Study Data Table (10 Parts &times; 3 Operators &times; 3 Trials = 90 Readings)</h2>
+        <span class="card-subtitle">Edit any cell to test how a single typo, dropped part, or operator shift impacts ANOVA, charts, and &alpha;/&beta; risk</span>
+      </div>
+      <div class="card-header-right">
+        <span class="pill pill-good" id="editPill">All Simulated</span>
+      </div>
+    </div>
+    <div class="study-table-wrap">
+      <table class="data-grid" id="studyTable">
+        <thead>
+          <tr>
+            <th rowspan="2">Part</th>
+            <th rowspan="2">True Ref (<span id="tableUnitLabel">mm</span>)</th>
+            <th colspan="3" class="op-a">Operator A</th>
+            <th colspan="3" class="op-b">Operator B</th>
+            <th colspan="3" class="op-c">Operator C</th>
+            <th rowspan="2">Part Mean</th>
+          </tr>
+          <tr>
+            <th class="op-a">T1</th><th class="op-a">T2</th><th class="op-a">T3</th>
+            <th class="op-b">T1</th><th class="op-b">T2</th><th class="op-b">T3</th>
+            <th class="op-c">T1</th><th class="op-c">T2</th><th class="op-c">T3</th>
+          </tr>
+        </thead>
+        <tbody id="studyTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="sim-footer">
+    The Quality Breakdown &bull; Interactive Measurement Systems Analysis (MSA) Teaching Simulator &bull; Crossed ANOVA (AIAG 4th Ed. / Minitab Standard)
+  </footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+     CONSTANTS & RESOLUTION STEPS
+     ========================================================= */
+  const NUM_PARTS = 10;
+  const NUM_OPS = 3;
+  const NUM_TRIALS = 3;
+  const OP_NAMES = ['Op A', 'Op B', 'Op C'];
+  const OP_COLORS = ['#8b5e2a', '#5c7a5c', '#c8673a'];
+  const NOMINAL = 10.000;
+  const A2_N3 = 1.023;
+  const D4_N3 = 2.574;
+
+  const UNITS = {
+    mm: {
+      code: 'mm',
+      nominal: 10.000,
+      scale: 1,
+      dec: 3,
+      fineDec: 4,
+      step: '0.001',
+      chips: [
+        ['Micrometer', '0.001 mm'],
+        ['Caliper', '0.010 mm'],
+        ['Coarse Gage', '0.050 mm'],
+        ['Ruler', '0.100 mm']
+      ],
+      resLabels: [
+        '0.001 mm (Micrometer)',
+        '0.002 mm (Precision Bore Gage)',
+        '0.005 mm (Dial Bore Gage)',
+        '0.010 mm (Digital Caliper)',
+        '0.020 mm (Vernier Caliper)',
+        '0.050 mm (Coarse Gage)',
+        '0.100 mm (Ruler / Chunky)'
+      ],
+      breakResText: 'Switch to Ruler (0.10)',
+      breakBiasText: 'Add +0.035 mm Bias'
+    },
+    in: {
+      code: 'in',
+      nominal: 1.0000,
+      scale: 0.1,
+      dec: 4,
+      fineDec: 5,
+      step: '0.0001',
+      chips: [
+        ['Tenths Mic', '0.0001"'],
+        ['Caliper', '0.0010"'],
+        ['Coarse Gage', '0.0050"'],
+        ['Scale / Ruler', '0.0100"']
+      ],
+      resLabels: [
+        '0.0001 in (Tenths Micrometer)',
+        '0.0002 in (Precision Bore Gage)',
+        '0.0005 in (Dial Bore Gage)',
+        '0.0010 in (Digital Caliper)',
+        '0.0020 in (Vernier Caliper)',
+        '0.0050 in (Coarse Gage)',
+        '0.0100 in (Scale / Ruler)'
+      ],
+      breakResText: 'Switch to Ruler (0.010")',
+      breakBiasText: 'Add +0.0035" Bias'
+    }
+  };
+
+  function getU() {
+    return UNITS[state.unit];
+  }
+
+  const RES_STEPS = [
+    { val: 0.001 },
+    { val: 0.002 },
+    { val: 0.005 },
+    { val: 0.010 },
+    { val: 0.020 },
+    { val: 0.050 },
+    { val: 0.100 }
+  ];
+
+  /* =========================================================
+     SCENARIO DEFINITIONS
+     ========================================================= */
+  const SCENARIOS = {
+    capable: {
+      resIdx: 0, repeat: 0.0015, repro: 0.0008, inter: 0.0000, bias: 0.000, part: 0.0250, tol: 0.200,
+      note: '<strong>Capable Gage (Micrometer):</strong> Fine 0.001 mm resolution, zero bias, tight repeatability &amp; reproducibility. %GRR &lt; 10%, ndc &ge; 5, and observed capability closely matches true capability.'
+    },
+    resolution: {
+      resIdx: 6, repeat: 0.0018, repro: 0.0008, inter: 0.0000, bias: 0.000, part: 0.0250, tol: 0.200,
+      note: '<strong>Poor Resolution (Ruler / Chunky 0.100 mm):</strong> Watch the histogram shatter into discrete "picket-fence" spikes and the R-chart flatten into 0.000 and 0.100 steps! Even if Repeatability looks small on paper, the gage cannot discriminate between parts.'
+    },
+    repeatability: {
+      resIdx: 0, repeat: 0.0115, repro: 0.0010, inter: 0.0000, bias: 0.000, part: 0.0250, tol: 0.200,
+      note: '<strong>Worn Gage (Repeatability Problem):</strong> All three operators have wide trial-to-trial scatter on the R-chart. Notice how gage noise inflates the Observed Curve tails, drags Observed Cpk down, and softens the Gage Performance Curve!'
+    },
+    reproducibility: {
+      resIdx: 0, repeat: 0.0018, repro: 0.0125, inter: 0.0000, bias: 0.000, part: 0.0250, tol: 0.200,
+      note: '<strong>SOP / Training Gap (Reproducibility Problem):</strong> Repeatability (R-chart) looks tight, but Operator B consistently reads higher than A and C (parallel offset lines on the Interaction Plot). Fix the SOP or retrain operators—not the gage!'
+    },
+    interaction: {
+      resIdx: 0, repeat: 0.0018, repro: 0.0015, inter: 0.0105, bias: 0.000, part: 0.0250, tol: 0.200,
+      note: '<strong>Part &times; Operator Interaction:</strong> Lines cross on the Interaction Plot (operators disagree differently depending on the part). ANOVA detects a significant p-value (&le; 0.25) and keeps Part &times; Op unpooled—something X-bar/R misses!'
+    },
+    bias: {
+      resIdx: 0, repeat: 0.0015, repro: 0.0008, inter: 0.0000, bias: 0.038, part: 0.0250, tol: 0.200,
+      note: '<strong>Biased Gage (+0.038 mm Calibration Offset):</strong> Classic MSA trap! %GRR passes with flying colors (&lt;10%) because precision is great—yet the observed distribution shifts right, Observed Cpk collapses, and False Reject (&alpha;) &amp; False Accept (&beta;) risk become lopsided!'
+    },
+    narrow_parts: {
+      resIdx: 0, repeat: 0.0022, repro: 0.0010, inter: 0.0000, bias: 0.000, part: 0.0075, tol: 0.200,
+      note: '<strong>Narrow Part Sample Trap:</strong> %Tolerance passes easily (&lt;10%), but %Study Variation fails (&gt;30%) and ndc drops because the 10 selected bores don\'t span the actual process range. Always pick parts representing true production variation!'
+    },
+    good_proc_bad_gage: {
+      resIdx: 3, repeat: 0.0135, repro: 0.0085, inter: 0.0000, bias: 0.000, part: 0.0220, tol: 0.200,
+      note: '<strong>Good Process, Bad Gage:</strong> The true bore process is genuinely capable (True Cpk &approx; 1.52), but heavy measurement noise extends the observed tails so much that Observed Cpk falls below 1.15 and False Rejects (&alpha;) surge!'
+    }
+  };
+
+  /* =========================================================
+     STATE
+     ========================================================= */
+  const state = {
+    unit: 'mm',
+    resIdx: 0,
+    repeat: 0.0015,
+    repro: 0.0008,
+    inter: 0.0000,
+    bias: 0.000,
+    part: 0.0250,
+    tol: 0.200,
+    byView: 'part',
+    activeScenario: 'capable',
+    overrides: {}, // key: "p-o-t" -> number (stored in mm-equivalent offset from NOMINAL)
+    // Base unit-normal random draws (regenerated only on "New Random Study")
+    zPart: [],
+    opPattern: [-0.70, 1.12, -0.42], // unit-ish std dev ~ 0.98
+    zInter: [], // [p][o]
+    zErr: []    // [p][o][t]
+  };
+
+  /* =========================================================
+     MATH & STATISTICAL HELPERS
+     ========================================================= */
+  function randn() {
+    let u = 0, v = 0;
+    while (u === 0) u = Math.random();
+    while (v === 0) v = Math.random();
+    return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+  }
+
+  function erf(x) {
+    const sign = x < 0 ? -1 : 1;
+    x = Math.abs(x);
+    const t = 1 / (1 + 0.3275911 * x);
+    const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+    return sign * y;
+  }
+
+  function normCDF(z) {
+    return 0.5 * (1 + erf(z / Math.SQRT2));
+  }
+
+  function normPDF(x, mu, sigma) {
+    if (sigma <= 1e-12) return 0;
+    const z = (x - mu) / sigma;
+    return Math.exp(-0.5 * z * z) / (sigma * Math.sqrt(2 * Math.PI));
+  }
+
+  // Log Gamma (Lanczos approximation)
+  function logGamma(z) {
+    const g = 7;
+    const p = [
+      0.99999999999980993, 676.5203681218851, -1259.1392167224028,
+      771.32342877765313, -176.61502916214059, 12.507343278686905,
+      -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7
+    ];
+    if (z < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * z)) - logGamma(1 - z);
+    z -= 1;
+    let x = p[0];
+    for (let i = 1; i < g + 2; i++) x += p[i] / (z + i);
+    const t = z + g + 0.5;
+    return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
+  }
+
+  function betacf(a, b, x) {
+    const MAXIT = 200;
+    const EPS = 3e-7;
+    const FPMIN = 1e-30;
+    let qab = a + b, qap = a + 1, qam = a - 1;
+    let c = 1, d = 1 - qab * x / qap;
+    if (Math.abs(d) < FPMIN) d = FPMIN;
+    d = 1 / d;
+    let h = d;
+    for (let m = 1; m <= MAXIT; m++) {
+      let m2 = 2 * m;
+      let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+      d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+      c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+      d = 1 / d;
+      h *= d * c;
+      aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+      d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+      c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+      d = 1 / d;
+      const del = d * c;
+      h *= del;
+      if (Math.abs(del - 1) < EPS) break;
+    }
+    return h;
+  }
+
+  function regIncBeta(a, b, x) {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    const bt = Math.exp(logGamma(a + b) - logGamma(a) - logGamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+    if (x < (a + 1) / (a + b + 2)) return bt * betacf(a, b, x) / a;
+    return 1 - bt * betacf(b, a, 1 - x) / b;
+  }
+
+  function fTestPValue(F, d1, d2) {
+    if (!isFinite(F) || F <= 0) return 1;
+    const x = d2 / (d2 + d1 * F);
+    return Math.max(0, Math.min(1, regIncBeta(d2 / 2, d1 / 2, x)));
+  }
+
+  /* =========================================================
+     RANDOM BASE GENERATION
+     ========================================================= */
+  function generateBaseNoise() {
+    // 10 parts standardized to mean 0, sample std = 1 (sorted slightly shuffled for realistic look)
+    const rawP = [];
+    for (let i = 0; i < NUM_PARTS; i++) rawP.push(randn());
+    const meanP = rawP.reduce((a, b) => a + b, 0) / NUM_PARTS;
+    const stdP = Math.sqrt(rawP.reduce((s, v) => s + (v - meanP) ** 2, 0) / (NUM_PARTS - 1)) || 1;
+    state.zPart = rawP.map(v => (v - meanP) / stdP);
+
+    // Part x Operator interaction zero-sum across rows & cols, unit std
+    state.zInter = Array.from({ length: NUM_PARTS }, () =>
+      Array.from({ length: NUM_OPS }, () => randn())
+    );
+    // Double-center interaction matrix so it's pure interaction
+    for (let iter = 0; iter < 3; iter++) {
+      for (let p = 0; p < NUM_PARTS; p++) {
+        const m = state.zInter[p].reduce((a, b) => a + b, 0) / NUM_OPS;
+        for (let o = 0; o < NUM_OPS; o++) state.zInter[p][o] -= m;
+      }
+      for (let o = 0; o < NUM_OPS; o++) {
+        let m = 0;
+        for (let p = 0; p < NUM_PARTS; p++) m += state.zInter[p][o];
+        m /= NUM_PARTS;
+        for (let p = 0; p < NUM_PARTS; p++) state.zInter[p][o] -= m;
+      }
+    }
+    let ssInt = 0;
+    for (let p = 0; p < NUM_PARTS; p++)
+      for (let o = 0; o < NUM_OPS; o++) ssInt += state.zInter[p][o] ** 2;
+    const sdInt = Math.sqrt(ssInt / ((NUM_PARTS - 1) * (NUM_OPS - 1))) || 1;
+    for (let p = 0; p < NUM_PARTS; p++)
+      for (let o = 0; o < NUM_OPS; o++) state.zInter[p][o] /= sdInt;
+
+    // Repeatability noise (zero-meaned per cell? No, standard normal so R-chart has natural variation, normalized overall)
+    state.zErr = Array.from({ length: NUM_PARTS }, () =>
+      Array.from({ length: NUM_OPS }, () =>
+        Array.from({ length: NUM_TRIALS }, () => randn())
+      )
+    );
+    let ssE = 0;
+    for (let p = 0; p < NUM_PARTS; p++) {
+      for (let o = 0; o < NUM_OPS; o++) {
+        const m = state.zErr[p][o].reduce((a, b) => a + b, 0) / NUM_TRIALS;
+        for (let t = 0; t < NUM_TRIALS; t++) ssE += (state.zErr[p][o][t] - m) ** 2;
+      }
+    }
+    const sdE = Math.sqrt(ssE / (NUM_PARTS * NUM_OPS * (NUM_TRIALS - 1))) || 1;
+    for (let p = 0; p < NUM_PARTS; p++)
+      for (let o = 0; o < NUM_OPS; o++)
+        for (let t = 0; t < NUM_TRIALS; t++) state.zErr[p][o][t] /= sdE;
+  }
+
+  /* =========================================================
+     BUILD DATASET & COMPUTE FULL ANOVA + RISK ANALYSIS
+     ========================================================= */
+  function computeStudy() {
+    const u = getU();
+    const s = u.scale;
+    const nom = u.nominal;
+    const res = RES_STEPS[state.resIdx].val * s;
+    const tol = state.tol * s;
+    const partSigma = state.part * s;
+    const repeatSigma = state.repeat * s;
+    const reproSigma = state.repro * s;
+    const interSigma = state.inter * s;
+    const biasVal = state.bias * s;
+    const lsl = nom - tol / 2;
+    const usl = nom + tol / 2;
+
+    const trueParts = state.zPart.map(z => nom + z * partSigma);
+    const data = []; // [p][o][t]
+    const flat = [];
+
+    for (let p = 0; p < NUM_PARTS; p++) {
+      data[p] = [];
+      for (let o = 0; o < NUM_OPS; o++) {
+        data[p][o] = [];
+        for (let t = 0; t < NUM_TRIALS; t++) {
+          const key = `${p}-${o}-${t}`;
+          let val;
+          if (Object.prototype.hasOwnProperty.call(state.overrides, key)) {
+            // overrides stored as mm-equivalent delta from NOMINAL
+            val = nom + state.overrides[key] * s;
+          } else {
+            const raw = trueParts[p]
+              + biasVal
+              + state.opPattern[o] * reproSigma
+              + state.zInter[p][o] * interSigma
+              + state.zErr[p][o][t] * repeatSigma;
+            val = Math.round(raw / res) * res;
+          }
+          val = Number(val.toFixed(u.fineDec + 1));
+          data[p][o][t] = val;
+          flat.push(val);
+        }
+      }
+    }
+
+    // Means
+    const N = NUM_PARTS * NUM_OPS * NUM_TRIALS;
+    const grandMean = flat.reduce((a, b) => a + b, 0) / N;
+    const trueMean = trueParts.reduce((a, b) => a + b, 0) / NUM_PARTS;
+    const obsBias = grandMean - trueMean;
+
+    const partMeans = Array(NUM_PARTS).fill(0);
+    const opMeans = Array(NUM_OPS).fill(0);
+    const cellMeans = Array.from({ length: NUM_PARTS }, () => Array(NUM_OPS).fill(0));
+    const cellRanges = Array.from({ length: NUM_PARTS }, () => Array(NUM_OPS).fill(0));
+
+    for (let p = 0; p < NUM_PARTS; p++) {
+      for (let o = 0; o < NUM_OPS; o++) {
+        const arr = data[p][o];
+        const cm = arr.reduce((a, b) => a + b, 0) / NUM_TRIALS;
+        cellMeans[p][o] = cm;
+        cellRanges[p][o] = Math.max(...arr) - Math.min(...arr);
+        partMeans[p] += cm;
+        opMeans[o] += cm;
+      }
+      partMeans[p] /= NUM_OPS;
+    }
+    for (let o = 0; o < NUM_OPS; o++) opMeans[o] /= NUM_PARTS;
+
+    // Two-Way ANOVA Sums of Squares
+    let ssPart = 0, ssOp = 0, ssPO = 0, ssErr = 0;
+    for (let p = 0; p < NUM_PARTS; p++) ssPart += NUM_OPS * NUM_TRIALS * (partMeans[p] - grandMean) ** 2;
+    for (let o = 0; o < NUM_OPS; o++) ssOp += NUM_PARTS * NUM_TRIALS * (opMeans[o] - grandMean) ** 2;
+    for (let p = 0; p < NUM_PARTS; p++) {
+      for (let o = 0; o < NUM_OPS; o++) {
+        ssPO += NUM_TRIALS * (cellMeans[p][o] - partMeans[p] - opMeans[o] + grandMean) ** 2;
+        for (let t = 0; t < NUM_TRIALS; t++) {
+          ssErr += (data[p][o][t] - cellMeans[p][o]) ** 2;
+        }
+      }
+    }
+    const ssTotal = ssPart + ssOp + ssPO + ssErr;
+
+    const dfPart = NUM_PARTS - 1; // 9
+    const dfOp = NUM_OPS - 1;     // 2
+    const dfPO = dfPart * dfOp;   // 18
+    const dfErr = NUM_PARTS * NUM_OPS * (NUM_TRIALS - 1); // 60
+    const dfTotal = N - 1;        // 89
+
+    const msPart = ssPart / dfPart;
+    const msOp = ssOp / dfOp;
+    const msPO = ssPO / dfPO;
+    const msErr = ssErr / dfErr;
+
+    const fPO = msErr > 1e-14 ? msPO / msErr : (msPO > 1e-14 ? 999 : 0);
+    const pPO = msErr > 1e-14 ? fTestPValue(fPO, dfPO, dfErr) : (msPO > 1e-14 ? 0 : 1);
+
+    // AIAG / Minitab pooling rule: pool Part x Op if p > 0.25
+    const pooled = pPO > 0.25;
+    let varRepeat, varOp, varPO, varPart;
+    let fPart, pPart, fOp, pOp, msDenom;
+
+    if (pooled) {
+      const msPool = (ssPO + ssErr) / (dfPO + dfErr);
+      msDenom = msPool;
+      fPart = msPool > 1e-14 ? msPart / msPool : 999;
+      pPart = msPool > 1e-14 ? fTestPValue(fPart, dfPart, dfPO + dfErr) : 0;
+      fOp = msPool > 1e-14 ? msOp / msPool : 0;
+      pOp = msPool > 1e-14 ? fTestPValue(fOp, dfOp, dfPO + dfErr) : 1;
+
+      varRepeat = msPool;
+      varPO = 0;
+      varOp = Math.max(0, (msOp - msPool) / (NUM_PARTS * NUM_TRIALS));
+      varPart = Math.max(0, (msPart - msPool) / (NUM_OPS * NUM_TRIALS));
+    } else {
+      msDenom = msPO;
+      fPart = msPO > 1e-14 ? msPart / msPO : 999;
+      pPart = msPO > 1e-14 ? fTestPValue(fPart, dfPart, dfPO) : 0;
+      fOp = msPO > 1e-14 ? msOp / msPO : 0;
+      pOp = msPO > 1e-14 ? fTestPValue(fOp, dfOp, dfPO) : 1;
+
+      varRepeat = msErr;
+      varPO = Math.max(0, (msPO - msErr) / NUM_TRIALS);
+      varOp = Math.max(0, (msOp - msPO) / (NUM_PARTS * NUM_TRIALS));
+      varPart = Math.max(0, (msPart - msPO) / (NUM_OPS * NUM_TRIALS));
+    }
+
+    const varRepro = varOp + varPO;
+    const varGRR = varRepeat + varRepro;
+    const varTotal = varGRR + varPart;
+
+    const sdRepeat = Math.sqrt(varRepeat);
+    const sdOp = Math.sqrt(varOp);
+    const sdPO = Math.sqrt(varPO);
+    const sdRepro = Math.sqrt(varRepro);
+    const sdGRR = Math.sqrt(varGRR);
+    const sdPart = Math.sqrt(varPart);
+    const sdTotal = Math.sqrt(varTotal);
+
+    const pctContrib = v => varTotal > 1e-16 ? (v / varTotal) * 100 : 0;
+    const pctSV = sd => sdTotal > 1e-16 ? (sd / sdTotal) * 100 : 0;
+    const pctTol = sd => tol > 1e-16 ? (6 * sd / tol) * 100 : 0;
+
+    // R-chart & X-bar chart stats (ordered Op A P1..10, Op B P1..10, Op C P1..10)
+    const rList = [];
+    const xbarList = [];
+    for (let o = 0; o < NUM_OPS; o++) {
+      for (let p = 0; p < NUM_PARTS; p++) {
+        rList.push({ o, p, val: cellRanges[p][o] });
+        xbarList.push({ o, p, val: cellMeans[p][o] });
+      }
+    }
+    const rBar = rList.reduce((s, d) => s + d.val, 0) / rList.length;
+    const uclR = D4_N3 * rBar;
+    const rOOC = rList.filter(d => d.val > uclR + 1e-10).length;
+
+    const uclX = grandMean + A2_N3 * rBar;
+    const lclX = grandMean - A2_N3 * rBar;
+    const xOutside = xbarList.filter(d => d.val > uclX + 1e-10 || d.val < lclX - 1e-10).length;
+    const pctXOutside = (xOutside / xbarList.length) * 100;
+
+    // Resolution / Discrimination Diagnostics
+    const uniqueVals = new Set(flat.map(v => v.toFixed(u.fineDec + 1))).size;
+    const uniqueRLevels = new Set(rList.filter(d => d.val <= uclR + 1e-10).map(d => d.val.toFixed(u.fineDec + 1))).size;
+    const resRatio6S = partSigma > 1e-10 ? (res / (6 * partSigma)) * 100 : 100;
+    const resRatioTol = (res / tol) * 100;
+    const ndcRaw = sdGRR > 1e-12 ? Math.floor(1.41 * (sdPart / sdGRR)) : 99;
+    const ndc = Math.max(1, Math.min(99, ndcRaw));
+    const resolutionBad = resRatio6S > 10 || uniqueRLevels < 5;
+    const resolutionMarginal = !resolutionBad && (resRatio6S > 5 || uniqueVals < 12);
+
+    // True vs Observed Capability + Gage Performance Curve (alpha / beta risk)
+    const trueSigma = partSigma;
+    const trueCp = tol / (6 * trueSigma);
+    const trueCpk = Math.min((usl - nom) / (3 * trueSigma), (nom - lsl) / (3 * trueSigma));
+
+    // Effective measurement sigma includes quantization noise (res / sqrt(12)) if GRR collapsed
+    const effGrrSigma = Math.max(sdGRR, res / Math.sqrt(12));
+    const obsSigma = Math.sqrt(trueSigma * trueSigma + effGrrSigma * effGrrSigma);
+    const obsMean = nom + obsBias;
+    const obsCp = tol / (6 * obsSigma);
+    const obsCpk = Math.min((usl - obsMean) / (3 * obsSigma), (obsMean - lsl) / (3 * obsSigma));
+
+    const trueOOS = (normCDF((lsl - nom) / trueSigma) + (1 - normCDF((usl - nom) / trueSigma))) * 1e6;
+    const obsOOS = (normCDF((lsl - obsMean) / obsSigma) + (1 - normCDF((usl - obsMean) / obsSigma))) * 1e6;
+
+    // Integrate Alpha (False Reject) and Beta (False Accept) over True Process Distribution
+    const xMinInt = nom - 5.5 * trueSigma;
+    const xMaxInt = nom + 5.5 * trueSigma;
+    const steps = 400;
+    const dx = (xMaxInt - xMinInt) / steps;
+    let alphaProb = 0;
+    let betaProb = 0;
+    for (let i = 0; i < steps; i++) {
+      const x = xMinInt + (i + 0.5) * dx;
+      const fx = normPDF(x, nom, trueSigma);
+      const pAccept = normCDF((usl - (x + obsBias)) / effGrrSigma) - normCDF((lsl - (x + obsBias)) / effGrrSigma);
+      if (x >= lsl && x <= usl) {
+        alphaProb += fx * (1 - pAccept) * dx; // Good part falsely rejected
+      } else {
+        betaProb += fx * pAccept * dx; // Bad part falsely accepted
+      }
+    }
+
+    return {
+      u, nom, tol, res, lsl, usl, trueParts, data, flat, grandMean, trueMean, obsBias,
+      partMeans, opMeans, cellMeans, cellRanges,
+      anova: {
+        dfPart, ssPart, msPart, fPart, pPart,
+        dfOp, ssOp, msOp, fOp, pOp,
+        dfPO, ssPO, msPO, fPO, pPO,
+        dfErr, ssErr, msErr,
+        dfTotal, ssTotal,
+        pooled
+      },
+      varComp: {
+        varGRR, varRepeat, varRepro, varOp, varPO, varPart, varTotal,
+        sdGRR, sdRepeat, sdRepro, sdOp, sdPO, sdPart, sdTotal,
+        pctContrib, pctSV, pctTol
+      },
+      rChart: { rList, rBar, uclR, rOOC, uniqueRLevels },
+      xbarChart: { xbarList, uclX, lclX, xOutside, pctXOutside },
+      resolution: { uniqueVals, uniqueRLevels, resRatio6S, resRatioTol, ndc, resolutionBad, resolutionMarginal },
+      capability: { trueSigma, trueCp, trueCpk, effGrrSigma, obsSigma, obsMean, obsCp, obsCpk, trueOOS, obsOOS, alphaProb, betaProb }
+    };
+  }
+
+  /* =========================================================
+     CANVAS SETUP HELPER (HiDPI crisp rendering)
+     ========================================================= */
+  function prepCanvas(id) {
+    const canvas = document.getElementById(id);
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(260, Math.floor(rect.width));
+    const h = Math.max(180, Math.floor(rect.height));
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#faf7f2';
+    ctx.fillRect(0, 0, w, h);
+    return { ctx, w, h };
+  }
+
+  /* =========================================================
+     CHART 1: MEASUREMENT HISTOGRAM & TAIL EXTENSION
+     ========================================================= */
+  function drawHistogram(study) {
+    const { ctx, w, h } = prepCanvas('histCanvas');
+    const pad = { l: 42, r: 16, t: 18, b: 34 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+
+    const { u, nom, lsl, usl, flat, res } = study;
+    const { trueSigma, obsSigma, obsMean } = study.capability;
+
+    const padX = 0.02 * u.scale;
+    const dataMin = Math.min(...flat, lsl - padX, nom - 3.6 * obsSigma, obsMean - 3.6 * obsSigma);
+    const dataMax = Math.max(...flat, usl + padX, nom + 3.6 * obsSigma, obsMean + 3.6 * obsSigma);
+    const xMin = dataMin;
+    const xMax = dataMax;
+    const xToPx = x => pad.l + ((x - xMin) / (xMax - xMin)) * pw;
+
+    // Binning: if resolution is coarse (>= 0.01 mm eq), align thin discrete bars to exact resolution ticks so comb effect pops!
+    const bins = [];
+    let binWidth;
+    if (RES_STEPS[state.resIdx].val >= 0.01) {
+      const counts = new Map();
+      for (const v of flat) {
+        const k = Number((Math.round(v / res) * res).toFixed(u.fineDec + 1));
+        counts.set(k, (counts.get(k) || 0) + 1);
+      }
+      binWidth = Math.min(res * 0.42, (xMax - xMin) / 28);
+      for (const [center, count] of counts.entries()) {
+        bins.push({ center, count, density: count / (flat.length * res) });
+      }
+    } else {
+      const numBins = 24;
+      binWidth = (xMax - xMin) / numBins;
+      const counts = Array(numBins).fill(0);
+      for (const v of flat) {
+        let idx = Math.floor((v - xMin) / binWidth);
+        idx = Math.max(0, Math.min(numBins - 1, idx));
+        counts[idx]++;
+      }
+      for (let i = 0; i < numBins; i++) {
+        bins.push({ center: xMin + (i + 0.5) * binWidth, count: counts[i], density: counts[i] / (flat.length * binWidth) });
+      }
+    }
+
+    const peakTrue = normPDF(nom, nom, trueSigma);
+    const peakObs = normPDF(obsMean, obsMean, obsSigma);
+    const peakHist = Math.max(...bins.map(b => b.density), 0.1);
+    const yMax = Math.max(peakTrue, peakObs, peakHist) * 1.18;
+    const yToPx = y => pad.t + ph - (y / yMax) * ph;
+
+    // Grid
+    ctx.strokeStyle = '#e5dccb';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = pad.t + (ph * i) / 4;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+    }
+
+    // Shade Observed Extended Tails outside LSL / USL
+    ctx.fillStyle = 'rgba(216, 68, 38, 0.16)';
+    const shadeTail = (fromX, toX) => {
+      if (toX <= fromX) return;
+      ctx.beginPath();
+      ctx.moveTo(xToPx(fromX), yToPx(0));
+      const steps = 40;
+      for (let i = 0; i <= steps; i++) {
+        const x = fromX + (toX - fromX) * (i / steps);
+        ctx.lineTo(xToPx(x), yToPx(normPDF(x, obsMean, obsSigma)));
+      }
+      ctx.lineTo(xToPx(toX), yToPx(0));
+      ctx.closePath();
+      ctx.fill();
+    };
+    shadeTail(xMin, lsl);
+    shadeTail(usl, xMax);
+
+    // Histogram Bars
+    const isCoarse = RES_STEPS[state.resIdx].val >= 0.05;
+    for (const b of bins) {
+      if (b.count === 0) continue;
+      const x1 = xToPx(b.center - binWidth / 2);
+      const x2 = xToPx(b.center + binWidth / 2);
+      const bw = Math.max(3, x2 - x1);
+      const y = yToPx(b.density);
+      ctx.fillStyle = isCoarse ? 'rgba(200, 103, 58, 0.72)' : 'rgba(212, 146, 74, 0.55)';
+      ctx.strokeStyle = '#8b5e2a';
+      ctx.lineWidth = 1;
+      ctx.fillRect(x1, y, bw, yToPx(0) - y);
+      ctx.strokeRect(x1, y, bw, yToPx(0) - y);
+    }
+
+    // True Process Normal Curve (dashed sage)
+    ctx.save();
+    ctx.strokeStyle = '#5c7a5c';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    for (let i = 0; i <= 160; i++) {
+      const x = xMin + (xMax - xMin) * (i / 160);
+      const px = xToPx(x), py = yToPx(normPDF(x, nom, trueSigma));
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // Observed Process Normal Curve (solid dark brown)
+    ctx.strokeStyle = '#2c2416';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let i = 0; i <= 160; i++) {
+      const x = xMin + (xMax - xMin) * (i / 160);
+      const px = xToPx(x), py = yToPx(normPDF(x, obsMean, obsSigma));
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // LSL & USL Lines
+    const drawSpec = (val, label) => {
+      const px = xToPx(val);
+      ctx.strokeStyle = '#D84426';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = '#D84426';
+      ctx.font = '700 10px Lato, Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, px, pad.t - 4);
+    };
+    drawSpec(lsl, 'LSL');
+    drawSpec(usl, 'USL');
+
+    // Resolution Comb Warning Badge on Chart
+    if (isCoarse) {
+      ctx.fillStyle = 'rgba(216, 68, 38, 0.92)';
+      ctx.fillRect(pad.l + 8, pad.t + 6, 178, 20);
+      ctx.fillStyle = '#fff';
+      ctx.font = '700 10px Montserrat, Arial';
+      ctx.textAlign = 'left';
+      ctx.fillText('Comb Effect: Coarse Resolution!', pad.l + 14, pad.t + 19);
+    }
+
+    // Axes & Ticks
+    ctx.strokeStyle = '#7a6a52';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph);
+    ctx.stroke();
+
+    ctx.fillStyle = '#7a6a52';
+    ctx.font = '600 10px Montserrat, Arial';
+    ctx.textAlign = 'center';
+    for (let i = 0; i <= 5; i++) {
+      const val = xMin + (xMax - xMin) * (i / 5);
+      const px = xToPx(val);
+      ctx.fillText(val.toFixed(u.dec), px, pad.t + ph + 14);
+    }
+    ctx.fillText(`Measured Bore Diameter (${u.code})`, pad.l + pw / 2, h - 5);
+  }
+
+  /* =========================================================
+     CHART 2: GAGE PERFORMANCE CURVE (GPC — ALPHA & BETA RISK)
+     ========================================================= */
+  function drawGPC(study) {
+    const { ctx, w, h } = prepCanvas('gpcCanvas');
+    const pad = { l: 44, r: 16, t: 18, b: 34 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+
+    const { u, nom, lsl, usl, obsBias } = study;
+    const { effGrrSigma, trueSigma } = study.capability;
+
+    const margin = Math.max(0.055 * u.scale, 3.2 * effGrrSigma + Math.abs(obsBias) + 0.02 * u.scale);
+    const xMin = lsl - margin;
+    const xMax = usl + margin;
+    const xToPx = x => pad.l + ((x - xMin) / (xMax - xMin)) * pw;
+    const yToPx = y => pad.t + ph - y * ph;
+
+    const pAccept = x =>
+      normCDF((usl - (x + obsBias)) / effGrrSigma) - normCDF((lsl - (x + obsBias)) / effGrrSigma);
+
+    // Horizontal grid (0%, 25%, 50%, 75%, 100%)
+    ctx.strokeStyle = '#e5dccb';
+    ctx.lineWidth = 1;
+    ctx.fillStyle = '#7a6a52';
+    ctx.font = '600 10px Montserrat, Arial';
+    ctx.textAlign = 'right';
+    for (let i = 0; i <= 4; i++) {
+      const frac = i / 4;
+      const py = yToPx(frac);
+      ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(pad.l + pw, py); ctx.stroke();
+      ctx.fillText(`${Math.round(frac * 100)}%`, pad.l - 6, py + 3);
+    }
+
+    // Shade Beta Risk (False Accept: outside [LSL, USL] where P_a > 0)
+    ctx.fillStyle = 'rgba(216, 68, 38, 0.28)';
+    const shadeBeta = (fromX, toX) => {
+      ctx.beginPath();
+      ctx.moveTo(xToPx(fromX), yToPx(0));
+      for (let i = 0; i <= 60; i++) {
+        const x = fromX + (toX - fromX) * (i / 60);
+        ctx.lineTo(xToPx(x), yToPx(pAccept(x)));
+      }
+      ctx.lineTo(xToPx(toX), yToPx(0));
+      ctx.closePath();
+      ctx.fill();
+    };
+    shadeBeta(xMin, lsl);
+    shadeBeta(usl, xMax);
+
+    // Shade Alpha Risk (False Reject: inside [LSL, USL] where 1 - P_a > 0)
+    ctx.fillStyle = 'rgba(212, 146, 74, 0.36)';
+    ctx.beginPath();
+    ctx.moveTo(xToPx(lsl), yToPx(1));
+    for (let i = 0; i <= 120; i++) {
+      const x = lsl + (usl - lsl) * (i / 120);
+      ctx.lineTo(xToPx(x), yToPx(pAccept(x)));
+    }
+    ctx.lineTo(xToPx(usl), yToPx(1));
+    ctx.closePath();
+    ctx.fill();
+
+    // Subtle True Process Density Silhouette at bottom for context
+    ctx.fillStyle = 'rgba(92, 122, 92, 0.14)';
+    const peakT = normPDF(nom, nom, trueSigma);
+    ctx.beginPath();
+    ctx.moveTo(xToPx(xMin), yToPx(0));
+    for (let i = 0; i <= 140; i++) {
+      const x = xMin + (xMax - xMin) * (i / 140);
+      const yFrac = (normPDF(x, nom, trueSigma) / peakT) * 0.22;
+      ctx.lineTo(xToPx(x), yToPx(yFrac));
+    }
+    ctx.lineTo(xToPx(xMax), yToPx(0));
+    ctx.closePath();
+    ctx.fill();
+
+    // Ideal Gage Step Function (dashed green)
+    ctx.save();
+    ctx.strokeStyle = '#5c7a5c';
+    ctx.lineWidth = 1.8;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.moveTo(xToPx(xMin), yToPx(0));
+    ctx.lineTo(xToPx(lsl), yToPx(0));
+    ctx.lineTo(xToPx(lsl), yToPx(1));
+    ctx.lineTo(xToPx(usl), yToPx(1));
+    ctx.lineTo(xToPx(usl), yToPx(0));
+    ctx.lineTo(xToPx(xMax), yToPx(0));
+    ctx.stroke();
+    ctx.restore();
+
+    // Actual Gage Performance S-Curve
+    ctx.strokeStyle = '#8b5e2a';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (let i = 0; i <= 200; i++) {
+      const x = xMin + (xMax - xMin) * (i / 200);
+      const px = xToPx(x), py = yToPx(pAccept(x));
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // Spec Limit Verticals
+    [ [lsl, 'LSL'], [usl, 'USL'] ].forEach(([val, lbl]) => {
+      const px = xToPx(val);
+      ctx.strokeStyle = '#D84426';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = '#D84426';
+      ctx.font = '700 10px Lato, Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText(lbl, px, pad.t - 4);
+    });
+
+    // Axes
+    ctx.strokeStyle = '#7a6a52';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph);
+    ctx.stroke();
+
+    ctx.fillStyle = '#7a6a52';
+    ctx.font = '600 10px Montserrat, Arial';
+    ctx.textAlign = 'center';
+    for (let i = 0; i <= 5; i++) {
+      const val = xMin + (xMax - xMin) * (i / 5);
+      ctx.fillText(val.toFixed(u.dec), xToPx(val), pad.t + ph + 14);
+    }
+    ctx.fillText(`True Bore Diameter (${u.code})`, pad.l + pw / 2, h - 5);
+  }
+
+  /* =========================================================
+     CHART 3: COMPONENTS OF VARIATION BAR CHART
+     ========================================================= */
+  function drawComponents(study) {
+    const { ctx, w, h } = prepCanvas('compCanvas');
+    const pad = { l: 42, r: 16, t: 16, b: 36 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+
+    const vc = study.varComp;
+    const groups = [
+      { name: 'Gage R&R',       c: vc.pctContrib(vc.varGRR),    sv: vc.pctSV(vc.sdGRR),    tol: vc.pctTol(vc.sdGRR) },
+      { name: 'Repeatability',  c: vc.pctContrib(vc.varRepeat), sv: vc.pctSV(vc.sdRepeat), tol: vc.pctTol(vc.sdRepeat) },
+      { name: 'Reproducibility',c: vc.pctContrib(vc.varRepro),  sv: vc.pctSV(vc.sdRepro),  tol: vc.pctTol(vc.sdRepro) },
+      { name: 'Part-to-Part',   c: vc.pctContrib(vc.varPart),   sv: vc.pctSV(vc.sdPart),   tol: vc.pctTol(vc.sdPart) }
+    ];
+
+    const yMax = Math.max(100, ...groups.flatMap(g => [g.c, g.sv, g.tol])) * 1.06;
+    const yToPx = y => pad.t + ph - (Math.min(y, yMax) / yMax) * ph;
+
+    // Grid & Y labels
+    ctx.strokeStyle = '#e5dccb';
+    ctx.lineWidth = 1;
+    ctx.fillStyle = '#7a6a52';
+    ctx.font = '600 10px Montserrat, Arial';
+    ctx.textAlign = 'right';
+    [0, 25, 50, 75, 100].forEach(v => {
+      if (v > yMax) return;
+      const py = yToPx(v);
+      ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(pad.l + pw, py); ctx.stroke();
+      ctx.fillText(`${v}%`, pad.l - 6, py + 3);
+    });
+
+    // Reference lines at 10% and 30%
+    [[10, '#5c7a5c'], [30, '#D84426']].forEach(([val, col]) => {
+      const py = yToPx(val);
+      ctx.save();
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(pad.l + pw, py); ctx.stroke();
+      ctx.restore();
+    });
+
+    const groupW = pw / groups.length;
+    const barW = Math.min(26, (groupW - 22) / 3);
+    const colors = ['#8b5e2a', '#d4924a', '#5c7a5c'];
+
+    groups.forEach((g, gi) => {
+      const cx = pad.l + groupW * (gi + 0.5);
+      const vals = [g.c, g.sv, g.tol];
+      vals.forEach((v, bi) => {
+        const bx = cx + (bi - 1.5) * (barW + 3) + 1.5;
+        const by = yToPx(v);
+        const bh = yToPx(0) - by;
+        ctx.fillStyle = colors[bi];
+        ctx.fillRect(bx, by, barW, bh);
+        if (v >= 1.5) {
+          ctx.fillStyle = '#2c2416';
+          ctx.font = '700 9px Lato, Arial';
+          ctx.textAlign = 'center';
+          ctx.fillText(v.toFixed(0), bx + barW / 2, by - 3);
+        }
+      });
+      ctx.fillStyle = '#2c2416';
+      ctx.font = '700 10.5px Montserrat, Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText(g.name, cx, pad.t + ph + 16);
+    });
+
+    // Axes
+    ctx.strokeStyle = '#7a6a52';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph);
+    ctx.stroke();
+  }
+
+  /* =========================================================
+     CHART 4: R-CHART BY OPERATOR
+     ========================================================= */
+  function drawRChart(study) {
+    const { ctx, w, h } = prepCanvas('rCanvas');
+    const pad = { l: 48, r: 14, t: 22, b: 28 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+
+    const { u } = study;
+    const { rList, rBar, uclR } = study.rChart;
+    const yMax = Math.max(uclR * 1.25, ...rList.map(d => d.val), study.res * 1.2, 0.005 * u.scale);
+    const xToPx = i => pad.l + ((i + 0.5) / rList.length) * pw;
+    const yToPx = y => pad.t + ph - (y / yMax) * ph;
+
+    // Operator panel backgrounds
+    for (let o = 0; o < NUM_OPS; o++) {
+      const x1 = pad.l + (o * pw) / 3;
+      const x2 = pad.l + ((o + 1) * pw) / 3;
+      if (o % 2 === 1) {
+        ctx.fillStyle = 'rgba(212, 197, 169, 0.18)';
+        ctx.fillRect(x1, pad.t, x2 - x1, ph);
+      }
+      if (o > 0) {
+        ctx.strokeStyle = '#c8b89a';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x1, pad.t); ctx.lineTo(x1, pad.t + ph); ctx.stroke();
+      }
+      ctx.fillStyle = OP_COLORS[o];
+      ctx.font = '700 10.5px Lato, Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText(OP_NAMES[o], (x1 + x2) / 2, pad.t - 6);
+    }
+
+    // Y grid
+    ctx.strokeStyle = '#e5dccb';
+    ctx.fillStyle = '#7a6a52';
+    ctx.font = '600 9.5px Montserrat, Arial';
+    ctx.textAlign = 'right';
+    for (let i = 0; i <= 4; i++) {
+      const val = (yMax * i) / 4;
+      const py = yToPx(val);
+      ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(pad.l + pw, py); ctx.stroke();
+      ctx.fillText(val.toFixed(u.fineDec), pad.l - 5, py + 3);
+    }
+
+    // R-Bar & UCL_R
+    ctx.strokeStyle = '#5c7a5c';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(pad.l, yToPx(rBar)); ctx.lineTo(pad.l + pw, yToPx(rBar)); ctx.stroke();
+
+    ctx.strokeStyle = '#D84426';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(pad.l, yToPx(uclR)); ctx.lineTo(pad.l + pw, yToPx(uclR)); ctx.stroke();
+
+    // Connect points within each operator
+    for (let o = 0; o < NUM_OPS; o++) {
+      ctx.strokeStyle = OP_COLORS[o];
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      for (let p = 0; p < NUM_PARTS; p++) {
+        const idx = o * NUM_PARTS + p;
+        const px = xToPx(idx), py = yToPx(rList[idx].val);
+        if (p === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+
+    // Points
+    rList.forEach((d, idx) => {
+      const px = xToPx(idx), py = yToPx(d.val);
+      const ooc = d.val > uclR + 1e-9;
+      ctx.fillStyle = ooc ? '#D84426' : OP_COLORS[d.o];
+      ctx.beginPath(); ctx.arc(px, py, ooc ? 4.2 : 3, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // Axes
+    ctx.strokeStyle = '#7a6a52';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph);
+    ctx.stroke();
+
+    ctx.fillStyle = '#7a6a52';
+    ctx.font = '600 9.5px Montserrat, Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText('Parts 1–10 per Operator', pad.l + pw / 2, h - 6);
+  }
+
+  /* =========================================================
+     CHART 5: X-BAR CHART BY OPERATOR
+     ========================================================= */
+  function drawXbarChart(study) {
+    const { ctx, w, h } = prepCanvas('xbarCanvas');
+    const pad = { l: 50, r: 14, t: 22, b: 28 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+
+    const { u, grandMean } = study;
+    const { xbarList, uclX, lclX } = study.xbarChart;
+    const vals = xbarList.map(d => d.val);
+    const yMin = Math.min(...vals, lclX) - 0.006 * u.scale;
+    const yMax = Math.max(...vals, uclX) + 0.006 * u.scale;
+    const xToPx = i => pad.l + ((i + 0.5) / xbarList.length) * pw;
+    const yToPx = y => pad.t + ph - ((y - yMin) / (yMax - yMin)) * ph;
+
+    // Operator panels
+    for (let o = 0; o < NUM_OPS; o++) {
+      const x1 = pad.l + (o * pw) / 3;
+      const x2 = pad.l + ((o + 1) * pw) / 3;
+      if (o % 2 === 1) {
+        ctx.fillStyle = 'rgba(212, 197, 169, 0.18)';
+        ctx.fillRect(x1, pad.t, x2 - x1, ph);
+      }
+      if (o > 0) {
+        ctx.strokeStyle = '#c8b89a';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x1, pad.t); ctx.lineTo(x1, pad.t + ph); ctx.stroke();
+      }
+      ctx.fillStyle = OP_COLORS[o];
+      ctx.font = '700 10.5px Lato, Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText(OP_NAMES[o], (x1 + x2) / 2, pad.t - 6);
+    }
+
+    // Shaded "Measurement Noise Band" between LCL and UCL
+    ctx.fillStyle = 'rgba(216, 68, 38, 0.09)';
+    ctx.fillRect(pad.l, yToPx(uclX), pw, yToPx(lclX) - yToPx(uclX));
+
+    // Y grid
+    ctx.strokeStyle = '#e5dccb';
+    ctx.fillStyle = '#7a6a52';
+    ctx.font = '600 9.5px Montserrat, Arial';
+    ctx.textAlign = 'right';
+    for (let i = 0; i <= 4; i++) {
+      const val = yMin + ((yMax - yMin) * i) / 4;
+      const py = yToPx(val);
+      ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(pad.l + pw, py); ctx.stroke();
+      ctx.fillText(val.toFixed(u.dec), pad.l - 5, py + 3);
+    }
+
+    // Grand Mean & UCL / LCL
+    ctx.strokeStyle = '#5c7a5c';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(pad.l, yToPx(grandMean)); ctx.lineTo(pad.l + pw, yToPx(grandMean)); ctx.stroke();
+
+    ctx.strokeStyle = '#D84426';
+    ctx.lineWidth = 1.5;
+    [uclX, lclX].forEach(lim => {
+      ctx.beginPath(); ctx.moveTo(pad.l, yToPx(lim)); ctx.lineTo(pad.l + pw, yToPx(lim)); ctx.stroke();
+    });
+
+    // Lines per operator
+    for (let o = 0; o < NUM_OPS; o++) {
+      ctx.strokeStyle = OP_COLORS[o];
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      for (let p = 0; p < NUM_PARTS; p++) {
+        const idx = o * NUM_PARTS + p;
+        const px = xToPx(idx), py = yToPx(xbarList[idx].val);
+        if (p === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+
+    // Points
+    xbarList.forEach((d, idx) => {
+      const px = xToPx(idx), py = yToPx(d.val);
+      const outside = d.val > uclX + 1e-9 || d.val < lclX - 1e-9;
+      ctx.fillStyle = outside ? OP_COLORS[d.o] : '#9e917d';
+      ctx.beginPath(); ctx.arc(px, py, outside ? 3.3 : 2.8, 0, Math.PI * 2); ctx.fill();
+    });
+
+    ctx.strokeStyle = '#7a6a52';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph);
+    ctx.stroke();
+
+    ctx.fillStyle = '#7a6a52';
+    ctx.font = '600 9.5px Montserrat, Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText('Parts 1–10 per Operator (Points outside limits = Gage detects part differences)', pad.l + pw / 2, h - 6);
+  }
+
+  /* =========================================================
+     CHART 6: PART x OPERATOR INTERACTION PLOT
+     ========================================================= */
+  function drawInteraction(study) {
+    const { ctx, w, h } = prepCanvas('interCanvas');
+    const pad = { l: 50, r: 16, t: 16, b: 28 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+
+    const { u, cellMeans, trueParts } = study;
+    const allV = [...trueParts];
+    for (let p = 0; p < NUM_PARTS; p++)
+      for (let o = 0; o < NUM_OPS; o++) allV.push(cellMeans[p][o]);
+
+    const yMin = Math.min(...allV) - 0.006 * u.scale;
+    const yMax = Math.max(...allV) + 0.006 * u.scale;
+    const xToPx = p => pad.l + ((p + 0.5) / NUM_PARTS) * pw;
+    const yToPx = y => pad.t + ph - ((y - yMin) / (yMax - yMin)) * ph;
+
+    // Grid
+    ctx.strokeStyle = '#e5dccb';
+    ctx.fillStyle = '#7a6a52';
+    ctx.font = '600 9.5px Montserrat, Arial';
+    ctx.textAlign = 'right';
+    for (let i = 0; i <= 4; i++) {
+      const val = yMin + ((yMax - yMin) * i) / 4;
+      const py = yToPx(val);
+      ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(pad.l + pw, py); ctx.stroke();
+      ctx.fillText(val.toFixed(u.dec), pad.l - 5, py + 3);
+    }
+
+    // True Part Reference dashed line
+    ctx.save();
+    ctx.strokeStyle = '#7a6a52';
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    for (let p = 0; p < NUM_PARTS; p++) {
+      const px = xToPx(p), py = yToPx(trueParts[p]);
+      if (p === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // Operator lines
+    for (let o = 0; o < NUM_OPS; o++) {
+      ctx.strokeStyle = OP_COLORS[o];
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let p = 0; p < NUM_PARTS; p++) {
+        const px = xToPx(p), py = yToPx(cellMeans[p][o]);
+        if (p === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      for (let p = 0; p < NUM_PARTS; p++) {
+        ctx.fillStyle = OP_COLORS[o];
+        ctx.beginPath(); ctx.arc(xToPx(p), yToPx(cellMeans[p][o]), 3.3, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    // Axes & Part labels
+    ctx.strokeStyle = '#7a6a52';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph);
+    ctx.stroke();
+
+    ctx.fillStyle = '#7a6a52';
+    ctx.font = '700 10px Montserrat, Arial';
+    ctx.textAlign = 'center';
+    for (let p = 0; p < NUM_PARTS; p++) {
+      ctx.fillText(`P${p + 1}`, xToPx(p), pad.t + ph + 14);
+    }
+  }
+
+  /* =========================================================
+     CHART 7: MEASUREMENTS BY PART / BY OPERATOR
+     ========================================================= */
+  function drawByChart(study) {
+    const { ctx, w, h } = prepCanvas('byCanvas');
+    const pad = { l: 50, r: 16, t: 16, b: 28 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+
+    const { u, data, partMeans, opMeans, trueParts, flat } = study;
+    const yMin = Math.min(...flat, ...trueParts) - 0.006 * u.scale;
+    const yMax = Math.max(...flat, ...trueParts) + 0.006 * u.scale;
+    const yToPx = y => pad.t + ph - ((y - yMin) / (yMax - yMin)) * ph;
+
+    // Grid
+    ctx.strokeStyle = '#e5dccb';
+    ctx.fillStyle = '#7a6a52';
+    ctx.font = '600 9.5px Montserrat, Arial';
+    ctx.textAlign = 'right';
+    for (let i = 0; i <= 4; i++) {
+      const val = yMin + ((yMax - yMin) * i) / 4;
+      const py = yToPx(val);
+      ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(pad.l + pw, py); ctx.stroke();
+      ctx.fillText(val.toFixed(u.dec), pad.l - 5, py + 3);
+    }
+
+    if (state.byView === 'part') {
+      const xToPx = p => pad.l + ((p + 0.5) / NUM_PARTS) * pw;
+      // Individual dots
+      for (let p = 0; p < NUM_PARTS; p++) {
+        const cx = xToPx(p);
+        for (let o = 0; o < NUM_OPS; o++) {
+          for (let t = 0; t < NUM_TRIALS; t++) {
+            const jitter = (o - 1) * 5 + (t - 1) * 1.5;
+            ctx.fillStyle = 'rgba(212, 146, 74, 0.72)';
+            ctx.beginPath(); ctx.arc(cx + jitter, yToPx(data[p][o][t]), 2.6, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        // True reference marker
+        ctx.fillStyle = '#5c7a5c';
+        ctx.beginPath(); ctx.arc(cx, yToPx(trueParts[p]), 3.5, 0, Math.PI * 2); ctx.fill();
+      }
+      // Connect part means
+      ctx.strokeStyle = '#8b5e2a';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let p = 0; p < NUM_PARTS; p++) {
+        const px = xToPx(p), py = yToPx(partMeans[p]);
+        if (p === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = '#7a6a52';
+      ctx.font = '700 10px Montserrat, Arial';
+      ctx.textAlign = 'center';
+      for (let p = 0; p < NUM_PARTS; p++) ctx.fillText(`P${p + 1}`, xToPx(p), pad.t + ph + 14);
+    } else {
+      const xToPx = o => pad.l + ((o + 0.5) / NUM_OPS) * pw;
+      for (let o = 0; o < NUM_OPS; o++) {
+        const cx = xToPx(o);
+        const vals = [];
+        for (let p = 0; p < NUM_PARTS; p++)
+          for (let t = 0; t < NUM_TRIALS; t++) vals.push(data[p][o][t]);
+        vals.sort((a, b) => a - b);
+        const q1 = vals[Math.floor(vals.length * 0.25)];
+        const q3 = vals[Math.floor(vals.length * 0.75)];
+        const med = vals[Math.floor(vals.length * 0.5)];
+
+        // Boxplot
+        ctx.strokeStyle = OP_COLORS[o];
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(cx, yToPx(vals[0])); ctx.lineTo(cx, yToPx(vals[vals.length - 1])); ctx.stroke();
+        ctx.fillStyle = 'rgba(212, 146, 74, 0.25)';
+        ctx.fillRect(cx - 26, yToPx(q3), 52, yToPx(q1) - yToPx(q3));
+        ctx.strokeRect(cx - 26, yToPx(q3), 52, yToPx(q1) - yToPx(q3));
+        ctx.beginPath(); ctx.moveTo(cx - 26, yToPx(med)); ctx.lineTo(cx + 26, yToPx(med)); ctx.stroke();
+      }
+      // Mean line across operators
+      ctx.strokeStyle = '#2c2416';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let o = 0; o < NUM_OPS; o++) {
+        const px = xToPx(o), py = yToPx(opMeans[o]);
+        if (o === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      for (let o = 0; o < NUM_OPS; o++) {
+        ctx.fillStyle = '#2c2416';
+        ctx.beginPath(); ctx.arc(xToPx(o), yToPx(opMeans[o]), 4, 0, Math.PI * 2); ctx.fill();
+      }
+
+      ctx.fillStyle = '#7a6a52';
+      ctx.font = '700 10.5px Montserrat, Arial';
+      ctx.textAlign = 'center';
+      for (let o = 0; o < NUM_OPS; o++) ctx.fillText(OP_NAMES[o], xToPx(o), pad.t + ph + 15);
+    }
+
+    ctx.strokeStyle = '#7a6a52';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph);
+    ctx.stroke();
+  }
+
+  /* =========================================================
+     UPDATE DOM METRICS, TABLES & PILLS
+     ========================================================= */
+  function setPill(el, level, text) {
+    el.className = `pill pill-${level}`;
+    el.innerHTML = `<span class="pill-dot"></span>${text}`;
+  }
+
+  function updateUI(study) {
+    const { u, nom, tol, anova, varComp: vc, rChart, xbarChart, resolution: rDiag, capability: cap, lsl, usl, obsBias } = study;
+    const grrSV = vc.pctSV(vc.sdGRR);
+    const grrTol = vc.pctTol(vc.sdGRR);
+
+    // Spec & unit readouts
+    document.getElementById('headerUnitLabel').textContent = u.code;
+    document.getElementById('tableUnitLabel').textContent = u.code;
+    document.getElementById('mObsBiasUnit').textContent = `${u.code} vs. True`;
+    document.getElementById('nomReadout').textContent = `${nom.toFixed(u.dec)} ${u.code}`;
+    document.getElementById('specReadout').textContent = `${lsl.toFixed(u.dec)} – ${usl.toFixed(u.dec)} ${u.code}`;
+    document.getElementById('varTolReadout').textContent = `${tol.toFixed(u.dec)} ${u.code}`;
+
+    // Histogram / Capability Strip
+    const mTrueCpk = document.getElementById('mTrueCpk');
+    mTrueCpk.textContent = cap.trueCpk.toFixed(2);
+    mTrueCpk.className = `metric-val ${cap.trueCpk >= 1.33 ? 'good' : cap.trueCpk >= 1.0 ? 'warn' : 'bad'}`;
+    document.getElementById('mTrueCp').textContent = `Cp: ${cap.trueCp.toFixed(2)}`;
+
+    const mObsCpk = document.getElementById('mObsCpk');
+    mObsCpk.textContent = cap.obsCpk.toFixed(2);
+    mObsCpk.className = `metric-val ${cap.obsCpk >= 1.33 ? 'good' : cap.obsCpk >= 1.0 ? 'warn' : 'bad'}`;
+    document.getElementById('mObsCp').textContent = `Cp: ${cap.obsCp.toFixed(2)}`;
+
+    const mUnique = document.getElementById('mUniqueVals');
+    mUnique.textContent = rDiag.uniqueVals;
+    mUnique.className = `metric-val ${rDiag.resolutionBad ? 'bad' : rDiag.resolutionMarginal ? 'warn' : 'good'}`;
+    document.getElementById('mResRatio').textContent = `${rDiag.resRatio6S.toFixed(1)}% of 6σ`;
+
+    const mBias = document.getElementById('mObsBias');
+    mBias.textContent = `${obsBias >= 0 ? '+' : ''}${obsBias.toFixed(u.dec)}`;
+    mBias.className = `metric-val ${Math.abs(obsBias) > 0.015 * u.scale ? 'bad' : Math.abs(obsBias) > 0.005 * u.scale ? 'warn' : 'good'}`;
+
+    if (rDiag.resolutionBad) setPill(document.getElementById('resStatusPill'), 'bad', 'Coarse Resolution');
+    else if (rDiag.resolutionMarginal) setPill(document.getElementById('resStatusPill'), 'warn', 'Marginal Resolution');
+    else setPill(document.getElementById('resStatusPill'), 'good', 'Fine Resolution');
+
+    // GPC / Risk Strip
+    const alphaPct = cap.alphaProb * 100;
+    const betaPct = cap.betaProb * 100;
+    const mAlpha = document.getElementById('mAlphaRisk');
+    mAlpha.textContent = `${alphaPct.toFixed(2)}%`;
+    mAlpha.className = `metric-val ${alphaPct > 1.0 ? 'bad' : alphaPct > 0.2 ? 'warn' : 'good'}`;
+
+    const mBeta = document.getElementById('mBetaRisk');
+    mBeta.textContent = `${betaPct.toFixed(2)}%`;
+    mBeta.className = `metric-val ${betaPct > 0.2 ? 'bad' : betaPct > 0.05 ? 'warn' : 'good'}`;
+
+    document.getElementById('mTruePPM').textContent = Math.round(cap.trueOOS).toLocaleString();
+    document.getElementById('mObsPPM').textContent = Math.round(cap.obsOOS).toLocaleString();
+
+    const totalRisk = alphaPct + betaPct;
+    if (totalRisk > 1.5 || betaPct > 0.2) setPill(document.getElementById('riskStatusPill'), 'bad', 'High Misclassification');
+    else if (totalRisk > 0.3) setPill(document.getElementById('riskStatusPill'), 'warn', 'Moderate Risk');
+    else setPill(document.getElementById('riskStatusPill'), 'good', 'Low Risk');
+
+    // AIAG Scorecard Tiles
+    const statusOf = v => v < 10 ? 'good' : v <= 30 ? 'warn' : 'bad';
+    const labelOf = v => v < 10 ? 'Acceptable (<10%)' : v <= 30 ? 'Marginal (10–30%)' : 'Unacceptable (>30%)';
+
+    const stSV = statusOf(grrSV);
+    document.getElementById('tileGrrSV').className = `score-tile ${stSV}`;
+    document.getElementById('scGrrSV').textContent = `${grrSV.toFixed(1)}%`;
+    document.getElementById('scGrrSVNote').textContent = labelOf(grrSV);
+
+    const stTol = statusOf(grrTol);
+    document.getElementById('tileGrrTol').className = `score-tile ${stTol}`;
+    document.getElementById('scGrrTol').textContent = `${grrTol.toFixed(1)}%`;
+    document.getElementById('scGrrTolNote').textContent = labelOf(grrTol);
+
+    const stNdc = rDiag.resolutionBad ? 'bad' : (rDiag.ndc >= 5 ? 'good' : 'bad');
+    document.getElementById('tileNdc').className = `score-tile ${stNdc}`;
+    document.getElementById('scNdc').textContent = rDiag.resolutionBad ? `${rDiag.ndc} (!)` : rDiag.ndc;
+    document.getElementById('scNdcNote').textContent = rDiag.resolutionBad
+      ? 'Compromised by coarse resolution'
+      : (rDiag.ndc >= 5 ? 'Adequate (≥ 5 categories)' : 'Inadequate (< 5 categories)');
+
+    const stRes = rDiag.resolutionBad ? 'bad' : rDiag.resolutionMarginal ? 'warn' : 'good';
+    document.getElementById('tileRes').className = `score-tile ${stRes}`;
+    document.getElementById('scResRatio').textContent = `${rDiag.resRatio6S.toFixed(1)}%`;
+    document.getElementById('scResNote').textContent = `${rDiag.uniqueRLevels} distinct R levels (target ≥ 5)`;
+
+    // Overall MSA Verdict & Diagnostic
+    const verdictEl = document.getElementById('msaVerdictPill');
+    const diagBox = document.getElementById('msaDiagnosticBox');
+    let diagMsg = '';
+    if (rDiag.resolutionBad) {
+      setPill(verdictEl, 'bad', 'Resolution Inadequate');
+      diagBox.className = 'callout-box';
+      diagMsg = `<strong>Resolution Failure:</strong> Gage increment (${study.res.toFixed(u.dec)} ${u.code}) is ${rDiag.resRatio6S.toFixed(1)}% of 6σ<sub>Part</sub> and produces only ${rDiag.uniqueRLevels} distinct range levels on the R-chart (AIAG requires ≥ 5). Switch to a finer gage (e.g., ${u.code === 'mm' ? '0.001 mm' : '0.0001"'} micrometer)!`;
+    } else if (grrSV > 30 && grrTol <= 10) {
+      setPill(verdictEl, 'warn', 'Narrow Part Sample');
+      diagBox.className = 'callout-box';
+      diagMsg = `<strong>Sampling Trap Detected:</strong> %Tolerance (${grrTol.toFixed(1)}%) looks great, but %Study Variation (${grrSV.toFixed(1)}%) fails because the 10 study parts have very little part-to-part spread. Re-run with parts spanning the real production range.`;
+    } else if (grrSV > 30 || grrTol > 30) {
+      setPill(verdictEl, 'bad', 'Unacceptable MSA');
+      diagBox.className = 'callout-box';
+      const culprit = vc.varRepeat >= vc.varRepro ? 'Repeatability (gage precision / wear)' : 'Reproducibility (operator technique / interaction)';
+      diagMsg = `<strong>Action Required:</strong> Total Gage R&amp;R exceeds 30%. The dominant source of measurement error is <strong>${culprit}</strong>. Notice how this inflates observed tails and cuts Observed Cpk from ${cap.trueCpk.toFixed(2)} down to ${cap.obsCpk.toFixed(2)}.`;
+    } else if (Math.abs(obsBias) > 0.015 * u.scale) {
+      setPill(verdictEl, 'warn', 'Biased (Calibrate)');
+      diagBox.className = 'callout-box';
+      diagMsg = `<strong>Precision OK, Accuracy Fails:</strong> %GRR passes (${grrSV.toFixed(1)}% SV), but a systematic Bias of ${obsBias >= 0 ? '+' : ''}${obsBias.toFixed(u.dec)} ${u.code} shifts the observed curve toward one spec limit, lowering Observed Cpk to ${cap.obsCpk.toFixed(2)} and skewing α/β risk!`;
+    } else if (grrSV >= 10 || grrTol >= 10) {
+      setPill(verdictEl, 'warn', 'Marginal (10–30%)');
+      diagBox.className = 'callout-box';
+      diagMsg = `<strong>Marginal Measurement System:</strong> %GRR is between 10% and 30%. Acceptable only depending on part criticality and cost of measurement improvement.`;
+    } else {
+      setPill(verdictEl, 'good', 'Acceptable (<10%)');
+      diagBox.className = 'callout-box good';
+      diagMsg = `<strong>Capable Measurement System:</strong> %GRR is under 10% for both Study Variation (${grrSV.toFixed(1)}%) and Tolerance (${grrTol.toFixed(1)}%), ndc = ${rDiag.ndc}, Bias is negligible, and resolution cleanly resolves part-to-part variation.`;
+    }
+    diagBox.innerHTML = diagMsg;
+
+    // R-Chart & X-Bar Chart Pills
+    document.getElementById('rBarReadout').textContent = rChart.rBar.toFixed(u.fineDec);
+    document.getElementById('uclRReadout').textContent = rChart.uclR.toFixed(u.fineDec);
+    document.getElementById('rDistinctReadout').textContent = `Distinct R Levels: ${rChart.uniqueRLevels}`;
+    if (rChart.rOOC > 0) setPill(document.getElementById('rChartPill'), 'bad', `${rChart.rOOC} OOC Point${rChart.rOOC > 1 ? 's' : ''}`);
+    else if (rChart.uniqueRLevels < 5) setPill(document.getElementById('rChartPill'), 'warn', 'Stepped / Coarse');
+    else setPill(document.getElementById('rChartPill'), 'good', 'In Control');
+
+    document.getElementById('xDoubleBarReadout').textContent = study.grandMean.toFixed(u.dec);
+    document.getElementById('xbarOutsideReadout').textContent = `${xbarChart.xOutside} / 30 Outside Limits`;
+    if (xbarChart.pctXOutside >= 50) setPill(document.getElementById('xbarChartPill'), 'good', `${xbarChart.pctXOutside.toFixed(0)}% Outside (Good)`);
+    else setPill(document.getElementById('xbarChartPill'), 'bad', `${xbarChart.pctXOutside.toFixed(0)}% Outside (<50%)`);
+
+    // Interaction Pill
+    if (!anova.pooled) {
+      setPill(document.getElementById('interPill'), 'bad', `Significant (p=${anova.pPO.toFixed(3)})`);
+      setPill(document.getElementById('poolStatusPill'), 'warn', 'Unpooled (p ≤ 0.25)');
+    } else {
+      setPill(document.getElementById('interPill'), 'good', `No Interaction (p=${anova.pPO.toFixed(2)})`);
+      setPill(document.getElementById('poolStatusPill'), 'good', 'Pooled (p > 0.25)');
+    }
+
+    // ANOVA Table
+    const fmt = (n, d = 6) => isFinite(n) ? n.toFixed(d) : '—';
+    const ssDec = u.code === 'mm' ? 5 : 7;
+    const msDec = u.code === 'mm' ? 6 : 8;
+    const anovaBody = document.querySelector('#anovaTable tbody');
+    anovaBody.innerHTML = `
+      <tr><td>Part</td><td>${anova.dfPart}</td><td>${fmt(anova.ssPart, ssDec)}</td><td>${fmt(anova.msPart, msDec)}</td><td>${fmt(anova.fPart, 2)}</td><td class="${anova.pPart < 0.05 ? 'p-sig' : ''}">${anova.pPart < 0.001 ? '<0.001' : anova.pPart.toFixed(3)}</td></tr>
+      <tr><td>Operator</td><td>${anova.dfOp}</td><td>${fmt(anova.ssOp, ssDec)}</td><td>${fmt(anova.msOp, msDec)}</td><td>${fmt(anova.fOp, 2)}</td><td class="${anova.pOp < 0.05 ? 'p-sig' : ''}">${anova.pOp < 0.001 ? '<0.001' : anova.pOp.toFixed(3)}</td></tr>
+      <tr><td>Part &times; Operator</td><td>${anova.dfPO}</td><td>${fmt(anova.ssPO, ssDec)}</td><td>${fmt(anova.msPO, msDec)}</td><td>${fmt(anova.fPO, 2)}</td><td class="${anova.pPO <= 0.25 ? 'p-sig' : ''}">${anova.pPO < 0.001 ? '<0.001' : anova.pPO.toFixed(3)}</td></tr>
+      <tr><td>Repeatability (Equip.)</td><td>${anova.dfErr}</td><td>${fmt(anova.ssErr, ssDec)}</td><td>${fmt(anova.msErr, msDec)}</td><td>—</td><td>—</td></tr>
+      <tr class="row-highlight"><td>Total</td><td>${anova.dfTotal}</td><td>${fmt(anova.ssTotal, ssDec)}</td><td>—</td><td>—</td><td>—</td></tr>
+    `;
+
+    // Variance Components Table
+    const vcRows = [
+      { name: 'Total Gage R&R', v: vc.varGRR, sd: vc.sdGRR, hi: true },
+      { name: '  Repeatability', v: vc.varRepeat, sd: vc.sdRepeat },
+      { name: '  Reproducibility', v: vc.varRepro, sd: vc.sdRepro },
+      { name: '    Operator', v: vc.varOp, sd: vc.sdOp },
+      { name: '    Part × Operator', v: vc.varPO, sd: vc.sdPO },
+      { name: 'Part-to-Part', v: vc.varPart, sd: vc.sdPart },
+      { name: 'Total Variation', v: vc.varTotal, sd: vc.sdTotal, hi: true }
+    ];
+    const vcBody = document.querySelector('#varCompTable tbody');
+    vcBody.innerHTML = vcRows.map(r => `
+      <tr class="${r.hi ? 'row-highlight' : ''}">
+        <td style="white-space:pre">${r.name}</td>
+        <td>${r.v.toFixed(msDec)}</td>
+        <td>${vc.pctContrib(r.v).toFixed(1)}%</td>
+        <td>${r.sd.toFixed(u.fineDec)}</td>
+        <td>${(6 * r.sd).toFixed(u.fineDec)}</td>
+        <td>${vc.pctSV(r.sd).toFixed(1)}%</td>
+        <td>${vc.pctTol(r.sd).toFixed(1)}%</td>
+      </tr>
+    `).join('');
+
+    // Override count
+    const nOv = Object.keys(state.overrides).length;
+    document.getElementById('overrideCount').textContent = nOv;
+    document.getElementById('btnClearOverrides').disabled = nOv === 0;
+    const editPill = document.getElementById('editPill');
+    if (nOv > 0) setPill(editPill, 'warn', `${nOv} Manual Edit${nOv > 1 ? 's' : ''}`);
+    else setPill(editPill, 'good', 'All Simulated');
+
+    // Study Data Table (preserve focus if user is typing)
+    renderStudyTable(study);
+  }
+
+  function renderStudyTable(study) {
+    const u = study.u;
+    const tbody = document.getElementById('studyTableBody');
+    const activeEl = document.activeElement;
+    const activeKey = activeEl && activeEl.classList.contains('cell-input') ? activeEl.dataset.key : null;
+
+    let html = '';
+    for (let p = 0; p < NUM_PARTS; p++) {
+      html += `<tr>`;
+      html += `<td class="part-cell">Part ${p + 1}</td>`;
+      html += `<td class="true-cell">${study.trueParts[p].toFixed(u.fineDec)}</td>`;
+      for (let o = 0; o < NUM_OPS; o++) {
+        for (let t = 0; t < NUM_TRIALS; t++) {
+          const key = `${p}-${o}-${t}`;
+          const edited = Object.prototype.hasOwnProperty.call(state.overrides, key);
+          const val = study.data[p][o][t].toFixed(u.dec);
+          html += `<td><input type="number" step="${u.step}" class="cell-input ${edited ? 'edited' : ''}" data-key="${key}" value="${val}" aria-label="Part ${p + 1} ${OP_NAMES[o]} Trial ${t + 1}" /></td>`;
+        }
+      }
+      html += `<td class="part-cell">${study.partMeans[p].toFixed(u.fineDec)}</td>`;
+      html += `</tr>`;
+    }
+    tbody.innerHTML = html;
+
+    if (activeKey) {
+      const el = tbody.querySelector(`.cell-input[data-key="${activeKey}"]`);
+      if (el) el.focus();
+    }
+  }
+
+  /* =========================================================
+     MASTER RENDER
+     ========================================================= */
+  let lastStudy = null;
+  function renderAll() {
+    lastStudy = computeStudy();
+    updateUI(lastStudy);
+    drawHistogram(lastStudy);
+    drawGPC(lastStudy);
+    drawComponents(lastStudy);
+    drawRChart(lastStudy);
+    drawXbarChart(lastStudy);
+    drawInteraction(lastStudy);
+    drawByChart(lastStudy);
+  }
+
+  /* =========================================================
+     SYNC SLIDERS & CONTROLS
+     ========================================================= */
+  function syncSlidersFromState() {
+    const u = getU();
+    const s = u.scale;
+
+    document.getElementById('slRes').value = state.resIdx;
+    document.getElementById('valRes').textContent = u.resLabels[state.resIdx];
+
+    document.getElementById('slRepeat').value = state.repeat;
+    document.getElementById('valRepeat').textContent = `${(state.repeat * s).toFixed(u.fineDec)} ${u.code}`;
+
+    document.getElementById('slRepro').value = state.repro;
+    document.getElementById('valRepro').textContent = `${(state.repro * s).toFixed(u.fineDec)} ${u.code}`;
+
+    document.getElementById('slInter').value = state.inter;
+    document.getElementById('valInter').textContent = `${(state.inter * s).toFixed(u.fineDec)} ${u.code}`;
+
+    document.getElementById('slBias').value = state.bias;
+    const bDisp = state.bias * s;
+    document.getElementById('valBias').textContent = `${bDisp >= 0 ? '+' : ''}${bDisp.toFixed(u.dec)} ${u.code}`;
+
+    document.getElementById('slPart').value = state.part;
+    document.getElementById('valPart').textContent = `${(state.part * s).toFixed(u.fineDec)} ${u.code}`;
+
+    document.getElementById('slTol').value = state.tol;
+    const tDisp = state.tol * s;
+    document.getElementById('valTol').textContent = `${tDisp.toFixed(u.dec)} ${u.code} (±${(tDisp / 2).toFixed(u.dec)})`;
+
+    // Update quick gage chips & break buttons for current unit
+    const chipIds = ['chipRes0', 'chipRes3', 'chipRes5', 'chipRes6'];
+    chipIds.forEach((id, i) => {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = `${u.chips[i][0]}<span>${u.chips[i][1]}</span>`;
+    });
+    document.getElementById('btnBreakRes').textContent = u.breakResText;
+    document.getElementById('btnBreakBias').textContent = u.breakBiasText;
+
+    // Highlight matching gage preset chip
+    document.querySelectorAll('.gage-chip').forEach(btn => {
+      btn.classList.toggle('active', parseInt(btn.dataset.resIdx, 10) === state.resIdx);
+    });
+    document.querySelectorAll('.unit-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.unit === state.unit);
+    });
+  }
+
+  function updateScenarioNote() {
+    const sc = SCENARIOS[state.activeScenario];
+    if (!sc) return;
+    let html = sc.note;
+    if (state.unit === 'in') {
+      html = html
+        .replace(/0\.001 mm/g, '0.0001 in')
+        .replace(/0\.100 mm/g, '0.0100 in')
+        .replace(/\+0\.038 mm/g, '+0.0038 in');
+    }
+    document.getElementById('scenarioNote').innerHTML = html;
+  }
+
+  function applyScenario(key) {
+    const sc = SCENARIOS[key];
+    if (!sc) return;
+    state.activeScenario = key;
+    state.resIdx = sc.resIdx;
+    state.repeat = sc.repeat;
+    state.repro = sc.repro;
+    state.inter = sc.inter;
+    state.bias = sc.bias;
+    state.part = sc.part;
+    state.tol = sc.tol;
+    state.overrides = {};
+
+    document.querySelectorAll('.scenario-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.scenario === key);
+    });
+    updateScenarioNote();
+    syncSlidersFromState();
+    renderAll();
+  }
+
+  /* =========================================================
+     EVENT LISTENERS
+     ========================================================= */
+  document.querySelectorAll('.scenario-btn').forEach(btn => {
+    btn.addEventListener('click', () => applyScenario(btn.dataset.scenario));
+  });
+
+  document.querySelectorAll('.unit-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (state.unit === btn.dataset.unit) return;
+      state.unit = btn.dataset.unit;
+      updateScenarioNote();
+      syncSlidersFromState();
+      renderAll();
+    });
+  });
+
+  document.querySelectorAll('.gage-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = parseInt(btn.dataset.resIdx, 10);
+      if (!isNaN(idx) && idx >= 0 && idx < RES_STEPS.length) {
+        state.resIdx = idx;
+        syncSlidersFromState();
+        renderAll();
+      }
+    });
+  });
+
+  const bindSlider = (id, prop, parseFn = parseFloat) => {
+    document.getElementById(id).addEventListener('input', e => {
+      state[prop] = parseFn(e.target.value);
+      syncSlidersFromState();
+      renderAll();
+    });
+  };
+  bindSlider('slRes', 'resIdx', v => parseInt(v, 10));
+  bindSlider('slRepeat', 'repeat');
+  bindSlider('slRepro', 'repro');
+  bindSlider('slInter', 'inter');
+  bindSlider('slBias', 'bias');
+  bindSlider('slPart', 'part');
+  bindSlider('slTol', 'tol');
+
+  // Header Actions
+  document.getElementById('btnNewStudy').addEventListener('click', () => {
+    state.overrides = {};
+    generateBaseNoise();
+    renderAll();
+  });
+
+  document.getElementById('btnResetCapable').addEventListener('click', () => {
+    applyScenario('capable');
+  });
+
+  document.getElementById('btnClearOverrides').addEventListener('click', () => {
+    state.overrides = {};
+    renderAll();
+  });
+
+  // Break the Gage quick injectors
+  document.getElementById('btnBreakRes').addEventListener('click', () => {
+    state.resIdx = 6; // 0.100 mm Ruler
+    syncSlidersFromState();
+    renderAll();
+  });
+
+  document.getElementById('btnBreakBias').addEventListener('click', () => {
+    state.bias = 0.035;
+    syncSlidersFromState();
+    renderAll();
+  });
+
+  document.getElementById('btnBreakOutlier').addEventListener('click', () => {
+    if (!lastStudy) return;
+    const u = getU();
+    const baseDeltaMM = (lastStudy.data[4][1][2] - u.nominal) / u.scale;
+    state.overrides['4-1-2'] = Number((baseDeltaMM + 0.065).toFixed(4));
+    renderAll();
+  });
+
+  document.getElementById('btnBreakNarrow').addEventListener('click', () => {
+    state.part = 0.0075;
+    syncSlidersFromState();
+    renderAll();
+  });
+
+  // By Part / By Operator mini-tabs
+  document.querySelectorAll('.mini-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.byView = btn.dataset.byview;
+      document.querySelectorAll('.mini-tab').forEach(b => b.classList.toggle('active', b === btn));
+      document.getElementById('byChartTitle').textContent = state.byView === 'part' ? 'Measurements by Part' : 'Measurements by Operator';
+      document.getElementById('byChartSub').textContent = state.byView === 'part'
+        ? 'Observed readings vs. True Part Reference across Parts 1–10'
+        : 'Distribution & mean shift across Operators A, B, and C';
+      if (lastStudy) drawByChart(lastStudy);
+    });
+  });
+
+  // Editable 90-reading table delegation
+  document.getElementById('studyTableBody').addEventListener('change', e => {
+    if (!e.target.classList.contains('cell-input')) return;
+    const key = e.target.dataset.key;
+    const num = parseFloat(e.target.value);
+    if (!isNaN(num)) {
+      const u = getU();
+      state.overrides[key] = (num - u.nominal) / u.scale;
+      renderAll();
+    }
+  });
+
+  // Export Minitab-Ready CSV (90 rows)
+  document.getElementById('btnExportCSV').addEventListener('click', () => {
+    if (!lastStudy) return;
+    const u = lastStudy.u;
+    const lines = [`RunOrder,Part,Operator,Trial,TrueReference_${u.code},MeasuredBore_${u.code}`];
+    let run = 1;
+    for (let o = 0; o < NUM_OPS; o++) {
+      for (let t = 0; t < NUM_TRIALS; t++) {
+        for (let p = 0; p < NUM_PARTS; p++) {
+          lines.push(`${run++},Part ${p + 1},${OP_NAMES[o]},${t + 1},${lastStudy.trueParts[p].toFixed(u.fineDec)},${lastStudy.data[p][o][t].toFixed(u.fineDec)}`);
+        }
+      }
+    }
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `tqbd-msa-gage-rr-study-${u.code}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  // Per-chart PNG download
+  document.querySelectorAll('[data-dl-chart]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const canvas = document.getElementById(btn.dataset.dlChart);
+      if (!canvas) return;
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = `${btn.dataset.dlTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
+      a.click();
+    });
+  });
+
+  // Responsive redraw
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { if (lastStudy) renderAll(); }, 120);
+  });
+
+  /* =========================================================
+     INIT
+     ========================================================= */
+  generateBaseNoise();
+  applyScenario('capable');
+})();
+</script>
+</body>
+</html>

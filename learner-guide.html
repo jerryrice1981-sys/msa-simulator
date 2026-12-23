@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Learner Guide — Measurement Systems Analysis (MSA) Simulator | The Quality Breakdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@700;900&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --tqbd-primary: #8b5e2a;
+    --tqbd-bg: #faf7f2;
+    --tqbd-surface: #f5f0e8;
+    --tqbd-text: #2c2416;
+    --tqbd-accent: #5c7a5c;
+    --tqbd-secondary: #d4c5a9;
+    --tqbd-muted: #ede6d8;
+    --tqbd-label: #7a6a52;
+    --tqbd-alert: #c8673a;
+    --tqbd-terracotta: #D84426;
+    --tqbd-border: #c8b89a;
+    --radius-lg: 12px;
+    --radius-md: 8px;
+    --shadow-card: 0 2px 10px rgba(44, 36, 22, 0.06);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--tqbd-bg);
+    color: var(--tqbd-text);
+    font-family: "Montserrat", Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .guide-wrap {
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 18px 20px 48px;
+  }
+
+  .guide-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 16px 20px;
+    margin-bottom: 18px;
+    background: var(--tqbd-surface);
+    border: 1px solid var(--tqbd-border);
+    border-left: 6px solid var(--tqbd-accent);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+
+  .badge {
+    display: inline-block;
+    background: var(--tqbd-accent);
+    color: var(--tqbd-bg);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+
+  .guide-title {
+    margin: 0 0 4px;
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 26px;
+    line-height: 1.15;
+    color: var(--tqbd-primary);
+  }
+
+  .guide-title span {
+    color: var(--tqbd-text);
+    border-bottom: 3px solid var(--tqbd-accent);
+    padding-bottom: 1px;
+  }
+
+  .guide-sub {
+    margin: 0;
+    font-size: 13px;
+    color: var(--tqbd-label);
+  }
+
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .btn {
+    appearance: none;
+    text-decoration: none;
+    border: 1px solid var(--tqbd-border);
+    background: var(--tqbd-bg);
+    color: var(--tqbd-text);
+    font-family: "Montserrat", Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 7px 13px;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn:hover { background: var(--tqbd-muted); border-color: var(--tqbd-primary); }
+  .btn-accent { background: var(--tqbd-accent); border-color: var(--tqbd-accent); color: var(--tqbd-bg); }
+  .btn-accent:hover { background: #4b654b; border-color: #4b654b; }
+
+  .card {
+    background: var(--tqbd-surface);
+    border: 1px solid var(--tqbd-border);
+    border-radius: var(--radius-lg);
+    padding: 18px 22px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-card);
+  }
+
+  h2 {
+    margin: 0 0 10px;
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 19px;
+    color: var(--tqbd-primary);
+    border-bottom: 2px solid var(--tqbd-secondary);
+    padding-bottom: 6px;
+  }
+
+  h3 {
+    margin: 14px 0 6px;
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 15px;
+    color: var(--tqbd-text);
+  }
+
+  .callout {
+    background: var(--tqbd-bg);
+    border: 1px solid var(--tqbd-secondary);
+    border-left: 4px solid var(--tqbd-alert);
+    border-radius: var(--radius-md);
+    padding: 10px 14px;
+    margin: 10px 0;
+    font-size: 13px;
+  }
+
+  .callout.good {
+    border-left-color: var(--tqbd-accent);
+  }
+
+  .formula {
+    background: var(--tqbd-bg);
+    border: 1px solid var(--tqbd-border);
+    border-radius: var(--radius-md);
+    padding: 10px 14px;
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    text-align: center;
+    color: var(--tqbd-primary);
+    margin: 10px 0;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .mini-card {
+    background: var(--tqbd-bg);
+    border: 1px solid var(--tqbd-secondary);
+    border-radius: var(--radius-md);
+    padding: 11px 13px;
+  }
+
+  .mini-card h4 {
+    margin: 0 0 5px;
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 14px;
+    color: var(--tqbd-primary);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    background: var(--tqbd-bg);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  th, td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--tqbd-muted);
+    text-align: left;
+  }
+
+  th {
+    background: var(--tqbd-muted);
+    color: var(--tqbd-primary);
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 11.5px;
+    text-transform: uppercase;
+  }
+
+  .challenge-list li {
+    margin-bottom: 8px;
+  }
+
+  @media (max-width: 720px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+
+  @media print {
+    .header-actions { display: none; }
+    .card { break-inside: avoid; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<div class="guide-wrap">
+  <header class="guide-header">
+    <div>
+      <span class="badge">Learner Guide</span>
+      <h1 class="guide-title">Mastering Measurement Systems Analysis <span>(MSA)</span></h1>
+      <p class="guide-sub">The Quality Breakdown &bull; Self-Study Companion for Resolution, Gage R&amp;R (ANOVA), Bias &amp; Gage Performance Curves</p>
+    </div>
+    <div class="header-actions">
+      <a class="btn btn-accent" href="index.html">&larr; Open MSA Simulator</a>
+      <a class="btn" href="instructor-guide.html">Instructor Guide</a>
+      <button class="btn" type="button" onclick="window.print()">Print / Save PDF</button>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2>1. Why MSA Comes BEFORE Process Capability</h2>
+    <p>Every number you record on the shop floor is a mixture of two things: the <strong>real part</strong> and the <strong>measurement system</strong>. Mathematically, variances add together:</p>
+    <div class="formula">&sigma;<sup>2</sup><sub>Observed</sub> = &sigma;<sup>2</sup><sub>True Process</sub> + &sigma;<sup>2</sup><sub>Measurement (GRR)</sub></div>
+    <p>If your bore gage is noisy, your observed distribution gets wider—<strong>extending the tails</strong> past LSL and USL even when the CNC machine is making great parts. You end up rejecting good parts, chasing phantom root causes, and under-reporting Cpk.</p>
+    <div class="grid-2">
+      <div class="mini-card">
+        <h4>Precision (Spread — Gage R&amp;R)</h4>
+        <p style="margin:0;font-size:12.5px;"><strong>Repeatability (EV):</strong> Variation when the <em>same operator</em> measures the <em>same part</em> repeatedly.<br /><strong>Reproducibility (AV):</strong> Variation between <em>different operators</em> (including Part &times; Operator interaction).</p>
+      </div>
+      <div class="mini-card">
+        <h4>Accuracy (Location — Calibration)</h4>
+        <p style="margin:0;font-size:12.5px;"><strong>Bias:</strong> Constant offset from the true master.<br /><strong>Linearity:</strong> How Bias changes across the gage's size range.<br /><strong>Stability:</strong> How Bias or variation drifts over time.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2. Resolution &amp; Discrimination: Micrometer vs. Caliper vs. Ruler</h2>
+    <p><strong>Resolution</strong> (discrimination) is the smallest increment your gage can read. Use the <strong>mm | in</strong> toggle in the header to work in whichever units feel most natural: a <code>10.000 &plusmn; 0.100 mm</code> bore (Micrometer <code>0.001 mm</code> vs. Caliper <code>0.010 mm</code> vs. Ruler <code>0.100 mm</code>) or a <code>1.0000 &plusmn; 0.0100 in</code> bore (Tenths Mic <code>0.0001&Prime;</code> vs. Caliper <code>0.0010&Prime;</code> vs. Scale/Ruler <code>0.0100&Prime;</code>).</p>
+    <ul>
+      <li><strong>How it shows up in a Histogram:</strong> Instead of a smooth bell curve, coarse resolution produces a <strong>comb / picket-fence histogram</strong>—tall spikes at rounded numbers with empty gaps between them.</li>
+      <li><strong>How it shows up on the R-Chart:</strong> Repeated trials round to identical values, collapsing the R-chart into flat <code>0.000</code> points and 1 or 2 stair steps.</li>
+      <li><strong>AIAG Rule of 10:</strong> Your gage resolution should be <strong>&le; 10% of the process spread (6&sigma;<sub>Part</sub>)</strong> (or &le; 10% of tolerance), and your R-chart should show <strong>at least 5 distinct range levels</strong> inside the control limits.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>3. How to Read the Crossed Gage R&amp;R 6-Pack (ANOVA)</h2>
+    <ol>
+      <li><strong>Check the R-Chart first:</strong> Are all 30 operator-by-part ranges below <code>UCL<sub>R</sub></code>? An out-of-control range usually means one operator struggled with a part—or made a data-entry typo!</li>
+      <li><strong>Check the X-Bar Chart (Opposite of SPC!):</strong> Because the control limits are built from <em>measurement noise</em> (&plusmn;A<sub>2</sub>R&#772;), you <strong>WANT at least 50% of the points OUTSIDE</strong> the red control limits. Points trapped inside the band mean the gage cannot tell parts apart.</li>
+      <li><strong>Check the Part &times; Operator Interaction Plot:</strong>
+        <ul>
+          <li><em>Overlapping lines</em> = great reproducibility.</li>
+          <li><em>Parallel offset lines</em> = one operator reads consistently high or low (fix the SOP / training).</li>
+          <li><em>Crossing lines</em> = Part &times; Operator interaction! ANOVA checks the interaction p-value: if <code>p &gt; 0.25</code>, it pools interaction into Repeatability; if <code>p &le; 0.25</code>, it keeps it separate.</li>
+        </ul>
+      </li>
+      <li><strong>Read the AIAG Scorecard:</strong></li>
+    </ol>
+    <table>
+      <thead>
+        <tr>
+          <th>Metric</th>
+          <th>Acceptable (Green)</th>
+          <th>Marginal (Amber)</th>
+          <th>Unacceptable (Red)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>%GRR (%Study Var or %Tol)</strong></td><td>&lt; 10%</td><td>10% – 30%</td><td>&gt; 30%</td></tr>
+        <tr><td><strong>Distinct Categories (ndc)</strong></td><td>&ge; 5</td><td>—</td><td>&lt; 5</td></tr>
+        <tr><td><strong>Resolution</strong></td><td>&le; 10% of 6&sigma; &amp; &ge; 5 R levels</td><td>5–10% or borderline</td><td>&gt; 10% of 6&sigma; or &lt; 5 R levels</td></tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      <strong>%Study Variation vs. %Tolerance:</strong> If your 10 study parts don't span the full production range (<em>Narrow Part Sample Trap</em>), <strong>%Tolerance</strong> can pass while <strong>%Study Variation</strong> fails. Always select 10 parts that represent real long-term process variation!
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>4. Reading the Gage Performance Curve (&alpha; &amp; &beta; Risk)</h2>
+    <p>The <strong>Gage Performance Curve (GPC)</strong> plots the probability that your gage accepts a part, <strong>P(Accept)</strong>, against its true bore diameter:</p>
+    <ul>
+      <li>An <strong>ideal gage</strong> is a crisp green step function: 100% accept inside <code>[LSL, USL]</code>, 0% outside.</li>
+      <li>Real measurement noise softens the corners into an <strong>S-curve</strong>, creating two costly error zones near the spec limits:
+        <ul>
+          <li><strong>Producer's Risk (&alpha; — False Rejects):</strong> Truly good bores inside spec that measure out of spec and get scrapped or reworked.</li>
+          <li><strong>Consumer's Risk (&beta; — False Accepts):</strong> Truly bad bores outside spec that measure inside spec and escape to the customer!</li>
+        </ul>
+      </li>
+      <li><strong>Effect of Bias:</strong> Adding calibration Bias shifts the entire S-curve left or right—causing False Rejects to explode on one spec limit while False Accepts sneak through on the opposite limit.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>5. Hands-On Self-Study Challenges</h2>
+    <p>Open the simulator and try these four quick experiments to lock in the concepts:</p>
+    <ol class="challenge-list">
+      <li><strong>The Picket-Fence Test:</strong> Start on <em>Capable Gage</em> and click <strong>Caliper &rarr; Coarse Gage &rarr; Ruler</strong>. At what increment does the histogram lose its bell shape and the R-chart drop below 5 distinct levels?</li>
+      <li><strong>The Silent Killer (Bias):</strong> Reset to <em>Capable Gage</em> and drag the <strong>Gage Bias</strong> slider to <code>+0.040 mm</code>. Notice that <code>%GRR (%SV)</code> barely moves—why? Now check <code>Observed Cpk</code> and <code>Producer Risk (&alpha;)</code>!</li>
+      <li><strong>Saving a "Bad" Process:</strong> Load <em>Good Process, Bad Gage</em>. Lower <strong>Repeatability</strong> and <strong>Reproducibility</strong> back to micrometer levels without touching <code>True Part Spread</code>. Watch Observed Cpk jump from ~1.1 back to ~1.5!</li>
+      <li><strong>The Fat-Finger Typo:</strong> Reset to <em>Capable Gage</em> and change one single cell in the 90-reading table by <code>+0.060 mm</code>. Watch which chart immediately catches the mistake.</li>
+    </ol>
+  </section>
+</div>
+</body>
+</html>

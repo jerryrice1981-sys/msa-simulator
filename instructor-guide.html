@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Instructor Guide — Measurement Systems Analysis (MSA) Simulator | The Quality Breakdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@700;900&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --tqbd-primary: #8b5e2a;
+    --tqbd-bg: #faf7f2;
+    --tqbd-surface: #f5f0e8;
+    --tqbd-text: #2c2416;
+    --tqbd-accent: #5c7a5c;
+    --tqbd-secondary: #d4c5a9;
+    --tqbd-muted: #ede6d8;
+    --tqbd-label: #7a6a52;
+    --tqbd-alert: #c8673a;
+    --tqbd-terracotta: #D84426;
+    --tqbd-border: #c8b89a;
+    --radius-lg: 12px;
+    --radius-md: 8px;
+    --shadow-card: 0 2px 10px rgba(44, 36, 22, 0.06);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--tqbd-bg);
+    color: var(--tqbd-text);
+    font-family: "Montserrat", Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .guide-wrap {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 18px 20px 48px;
+  }
+
+  .guide-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 16px 20px;
+    margin-bottom: 18px;
+    background: var(--tqbd-surface);
+    border: 1px solid var(--tqbd-border);
+    border-left: 6px solid var(--tqbd-primary);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+
+  .badge {
+    display: inline-block;
+    background: var(--tqbd-primary);
+    color: var(--tqbd-bg);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+
+  .guide-title {
+    margin: 0 0 4px;
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 26px;
+    line-height: 1.15;
+    color: var(--tqbd-primary);
+  }
+
+  .guide-title span {
+    color: var(--tqbd-text);
+    border-bottom: 3px solid var(--tqbd-alert);
+    padding-bottom: 1px;
+  }
+
+  .guide-sub {
+    margin: 0;
+    font-size: 13px;
+    color: var(--tqbd-label);
+  }
+
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .btn {
+    appearance: none;
+    text-decoration: none;
+    border: 1px solid var(--tqbd-border);
+    background: var(--tqbd-bg);
+    color: var(--tqbd-text);
+    font-family: "Montserrat", Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 7px 13px;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .btn:hover { background: var(--tqbd-muted); border-color: var(--tqbd-primary); }
+  .btn-primary { background: var(--tqbd-primary); border-color: var(--tqbd-primary); color: var(--tqbd-bg); }
+  .btn-primary:hover { background: #734c20; border-color: #734c20; }
+
+  .card {
+    background: var(--tqbd-surface);
+    border: 1px solid var(--tqbd-border);
+    border-radius: var(--radius-lg);
+    padding: 18px 22px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-card);
+  }
+
+  h2 {
+    margin: 0 0 10px;
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 19px;
+    color: var(--tqbd-primary);
+    border-bottom: 2px solid var(--tqbd-secondary);
+    padding-bottom: 6px;
+  }
+
+  h3 {
+    margin: 14px 0 6px;
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 15px;
+    color: var(--tqbd-text);
+  }
+
+  .exercise {
+    background: var(--tqbd-bg);
+    border: 1px solid var(--tqbd-secondary);
+    border-left: 4px solid var(--tqbd-primary);
+    border-radius: var(--radius-md);
+    padding: 12px 15px;
+    margin-bottom: 12px;
+  }
+
+  .exercise.highlight {
+    border-left-color: var(--tqbd-terracotta);
+  }
+
+  .ex-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .ex-title {
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 15px;
+    color: var(--tqbd-primary);
+  }
+
+  .ex-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--tqbd-muted);
+    color: var(--tqbd-label);
+  }
+
+  .ex-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .ex-box {
+    background: var(--tqbd-surface);
+    border-radius: 6px;
+    padding: 8px 11px;
+    font-size: 12.5px;
+  }
+
+  .ex-box strong {
+    display: block;
+    color: var(--tqbd-primary);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 3px;
+  }
+
+  .tip-box {
+    background: rgba(92, 122, 92, 0.1);
+    border: 1px solid rgba(92, 122, 92, 0.4);
+    border-left: 4px solid var(--tqbd-accent);
+    border-radius: var(--radius-md);
+    padding: 10px 14px;
+    margin: 10px 0;
+    font-size: 13px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    background: var(--tqbd-bg);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  th, td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--tqbd-muted);
+    text-align: left;
+  }
+
+  th {
+    background: var(--tqbd-muted);
+    color: var(--tqbd-primary);
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 11.5px;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 760px) {
+    .ex-grid { grid-template-columns: 1fr; }
+  }
+
+  @media print {
+    .header-actions { display: none; }
+    .card, .exercise { break-inside: avoid; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<div class="guide-wrap">
+  <header class="guide-header">
+    <div>
+      <span class="badge">Instructor Guide</span>
+      <h1 class="guide-title">Teaching Measurement Systems Analysis <span>(MSA)</span></h1>
+      <p class="guide-sub">The Quality Breakdown &bull; Live Facilitation Playbook for Crossed Variable Gage R&amp;R (ANOVA), Resolution, Bias &amp; &alpha;/&beta; Risk</p>
+    </div>
+    <div class="header-actions">
+      <a class="btn btn-primary" href="index.html">&larr; Open MSA Simulator</a>
+      <a class="btn" href="learner-guide.html">Learner Guide</a>
+      <button class="btn" type="button" onclick="window.print()">Print / Save PDF</button>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2>Pre-Class Setup &amp; The Bore Diameter Story</h2>
+    <p>The simulator is anchored on a realistic machining example: measuring a <strong>10.000 mm nominal bore diameter</strong> (<code>9.900 – 10.100 mm</code>) — or toggle to <strong>Inches (<code>in</code>)</strong> in the header for a classic <strong>1.0000 in bore</strong> (<code>0.9900 – 1.0100 in</code>, Tolerance = <code>0.0200 in</code>). Ten production bores are measured 3 times each by 3 operators (<strong>90 total readings</strong>) and analyzed using the <strong>AIAG 4th Edition / Minitab Crossed ANOVA</strong> method.</p>
+    <div class="tip-box">
+      <strong>Core Pedagogical Arc:</strong> Start with the physical intuition of <em>Micrometer (0.001 mm / 0.0001&Prime;) vs. Digital Caliper (0.010 mm / 0.0010&Prime;) vs. Ruler (0.100 mm / 0.0100&Prime;)</em>. Learners immediately grasp why you cannot inspect a precision bore with a ruler—and then they <em>see</em> that exact failure show up as a comb/picket-fence histogram, a flat R-chart, and a degraded Gage Performance Curve.
+    </div>
+    <ul>
+      <li><strong>Before class:</strong> Open <code>index.html</code> on your projector at 100% zoom so the top row (Histogram, Gage Performance Curve, and Sliders) fits above the fold.</li>
+      <li><strong>Minitab / JMP / Excel Tie-In:</strong> Use <strong>Export Minitab CSV (90 Rows)</strong> at any point to let students run the exact same dataset in Minitab and confirm their ANOVA table and Variance Components match.</li>
+      <li><strong>Out-of-Scope Note:</strong> Attribute Agreement Analysis (Pass/Fail, Kappa) is intentionally separated for a future module after Binomial Probability &amp; Acceptance Sampling.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>8 Live Classroom Exercises (Matched to Preset Scenarios)</h2>
+
+    <div class="exercise">
+      <div class="ex-head">
+        <span class="ex-title">1. Establish the Baseline: Capable Gage (Micrometer)</span>
+        <span class="ex-tag">Scenario 1 &bull; 5 min</span>
+      </div>
+      <p>Click <strong>Capable Gage (Micrometer)</strong>. Walk students through the two big questions: <em>Is the gage precise?</em> (%GRR &lt; 10%, ndc &ge; 5) and <em>Does it distort our capability study?</em> (True Cpk &approx; Observed Cpk).</p>
+      <div class="ex-grid">
+        <div class="ex-box"><strong>Ask the Class</strong>"Look at the X-Bar chart by Operator. Almost every point is OUTSIDE the red control limits! In SPC, that's a five-alarm fire. Why is it <em>good news</em> here?"</div>
+        <div class="ex-box"><strong>Key Takeaway</strong>In MSA, the X-bar control limits represent <em>measurement noise</em> (&plusmn;A<sub>2</sub>R&#772;). Points outside the limits prove the gage can clearly see real part-to-part differences.</div>
+      </div>
+    </div>
+
+    <div class="exercise highlight">
+      <div class="ex-head">
+        <span class="ex-title">2. Spotlight on Resolution &amp; Discrimination (The Comb Histogram)</span>
+        <span class="ex-tag">Scenario 2 &bull; 10 min</span>
+      </div>
+      <p>Start on <strong>Micrometer (0.001 mm)</strong>, then step through the quick gage chips: <strong>Caliper (0.010 mm) &rarr; Coarse Gage (0.050 mm) &rarr; Ruler (0.100 mm)</strong> (or click <strong>Poor Resolution</strong>).</p>
+      <div class="ex-grid">
+        <div class="ex-box"><strong>What to Point Out</strong>1) The smooth histogram shatters into a <strong>picket-fence / comb pattern</strong> with empty gaps.<br />2) The R-chart collapses into just 2 discrete levels (0.000 and 0.100).<br />3) Notice the trap: when most trial ranges round to 0.000, naive Repeatability looks tiny—yet the gage is blind!</div>
+        <div class="ex-box"><strong>Key Takeaway</strong>Always check <strong>Resolution first</strong> (AIAG Rule of 10: increment &le; 10% of 6&sigma;<sub>Part</sub>, and &ge; 5 distinct range levels on the R-chart) before trusting any Gage R&amp;R percentage.</div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="ex-head">
+        <span class="ex-title">3. Worn / Noisy Gage (Repeatability Failure)</span>
+        <span class="ex-tag">Scenario 3 &bull; 7 min</span>
+      </div>
+      <p>Click <strong>Worn Gage (Repeatability)</strong>. Watch the R-chart jump across all 3 operators while the Interaction Plot lines still roughly track each other.</p>
+      <div class="ex-grid">
+        <div class="ex-box"><strong>Ask the Class</strong>"Look at the Observed Curve on the Histogram. The true process didn't change—so why did Observed Cpk drop and Observed OOS PPM surge?"</div>
+        <div class="ex-box"><strong>Key Takeaway</strong>Measurement noise adds in quadrature (&sigma;<sub>obs</sub><sup>2</sup> = &sigma;<sub>proc</sub><sup>2</sup> + &sigma;<sub>GRR</sub><sup>2</sup>), <strong>extending the tails</strong> of your capability study and creating False Rejects (&alpha;).</div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="ex-head">
+        <span class="ex-title">4. SOP / Training Gap (Reproducibility Failure)</span>
+        <span class="ex-tag">Scenario 4 &bull; 7 min</span>
+      </div>
+      <p>Click <strong>SOP Gap (Reproducibility)</strong>. Point out that the R-chart looks calm and tight, yet Total %GRR fails.</p>
+      <div class="ex-grid">
+        <div class="ex-box"><strong>What to Point Out</strong>Look at the <strong>Interaction Plot</strong> and toggle <strong>Measurements by Operator</strong>: Operator B is consistently shifted higher than A and C (parallel lines).</div>
+        <div class="ex-box"><strong>Key Takeaway</strong>Buying a more expensive gage won't fix Reproducibility! You need standardized fixturing, clearer SOPs, or operator retraining (e.g., how hard they rock the bore gage).</div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="ex-head">
+        <span class="ex-title">5. Part &times; Operator Interaction (Why ANOVA Beats X-Bar/R)</span>
+        <span class="ex-tag">Scenario 5 &bull; 7 min</span>
+      </div>
+      <p>Click <strong>Part &times; Operator Interaction</strong>. Look at the crossing lines on the Interaction Plot and the Two-Way ANOVA table.</p>
+      <div class="ex-grid">
+        <div class="ex-box"><strong>What to Point Out</strong>The ANOVA p-value for <code>Part &times; Operator</code> drops below <code>0.25</code>, so the pill switches from <strong>Pooled</strong> to <strong>Unpooled</strong> and Part &times; Op gets its own variance component.</div>
+        <div class="ex-box"><strong>Key Takeaway</strong>The legacy X-bar/R method assumes zero interaction and silently hides crossing-line errors. ANOVA catches operator-by-part quirks (e.g., one operator struggling only with tight bores).</div>
+      </div>
+    </div>
+
+    <div class="exercise highlight">
+      <div class="ex-head">
+        <span class="ex-title">6. The Biased Gage Trap (Precision Passes, Accuracy Fails!)</span>
+        <span class="ex-tag">Scenario 6 &bull; 8 min</span>
+      </div>
+      <p>Click <strong>Biased Gage (Calibration Offset)</strong> (+0.038 mm). Ask students to look <em>only</em> at the %GRR Scorecard first—then look at the Histogram and Gage Performance Curve.</p>
+      <div class="ex-grid">
+        <div class="ex-box"><strong>Ask the Class</strong>"Total %GRR is under 10% and ndc is huge. Can we approve this bore gage for production?"</div>
+        <div class="ex-box"><strong>Key Takeaway</strong><strong>NO!</strong> Gage R&amp;R only measures <em>precision</em>. A constant +0.038 mm calibration offset leaves %GRR untouched while tanking Observed Cpk and shifting the Gage Performance Curve horizontally—creating massive one-sided &alpha; / &beta; risk!</div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="ex-head">
+        <span class="ex-title">7. The Narrow Part Sample Trap (%SV vs. %Tolerance)</span>
+        <span class="ex-tag">Scenario 7 &bull; 5 min</span>
+      </div>
+      <p>Click <strong>Narrow Part Sample Trap</strong>. Compare the two Scorecard tiles: <code>%GRR (%Tol)</code> is green (&lt;10%), while <code>%GRR (%SV)</code> is red (&gt;30%).</p>
+      <div class="ex-grid">
+        <div class="ex-box"><strong>Real-World Story</strong>An engineer grabbed 10 consecutive parts off the CNC machine instead of sampling across shifts/days. Because the parts were nearly identical, gage noise looked huge relative to part variation.</div>
+        <div class="ex-box"><strong>Key Takeaway</strong>Use <strong>%Study Variation</strong> when using the gage for process control (SPC), and ensure your 10 parts span the true production range. Use <strong>%Tolerance</strong> when evaluating pass/fail inspection capability.</div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="ex-head">
+        <span class="ex-title">8. Good Process, Bad Gage &amp; One Bad Typo</span>
+        <span class="ex-tag">Scenario 8 + Data Table &bull; 8 min</span>
+      </div>
+      <p>Click <strong>Good Process, Bad Gage</strong> to show how measurement error makes a capable process (True Cpk &approx; 1.52) appear incapable. Then reset to Capable and click <strong>Inject 1 Typo Outlier</strong> (or manually edit a cell in the 90-reading table).</p>
+      <div class="ex-grid">
+        <div class="ex-box"><strong>What to Point Out</strong>One single transcription typo in 90 readings triggers an out-of-control point on the R-chart and doubles %GRR!</div>
+        <div class="ex-box"><strong>Key Takeaway</strong>Always inspect the R-chart for single-point outliers before throwing out a gage—often the "bad gage" is just a fat-fingered data entry.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Bridging to Linearity &amp; Stability</h2>
+    <p>Scroll to the <strong>Beyond Gage R&amp;R</strong> reference strip at the bottom of the simulator to close the loop on the full MSA picture:</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Property</th>
+          <th>Category</th>
+          <th>What It Asks</th>
+          <th>How We Test It</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Resolution</strong></td><td>Discrimination</td><td>Can the gage display fine enough increments?</td><td>Rule of 10 (&le;10% of 6&sigma;), Histogram, &ge;5 distinct R-chart levels</td></tr>
+        <tr><td><strong>Repeatability (EV)</strong></td><td>Precision</td><td>Same operator, same part, same gage—same answer?</td><td>R-Chart &amp; ANOVA Within-Cell Error</td></tr>
+        <tr><td><strong>Reproducibility (AV)</strong></td><td>Precision</td><td>Do different operators get the same average?</td><td>X-bar Chart, Interaction Plot &amp; ANOVA Operator / Part&times;Op</td></tr>
+        <tr><td><strong>Bias</strong></td><td>Accuracy (Location)</td><td>Is the average shifted away from the true master?</td><td>Reference master comparison (interactive Bias slider)</td></tr>
+        <tr><td><strong>Linearity</strong></td><td>Accuracy (Range)</td><td>Does Bias change from small bores to large bores?</td><td>5+ calibrated masters spanning the full operating range</td></tr>
+        <tr><td><strong>Stability</strong></td><td>Accuracy (Time)</td><td>Does Bias or spread drift over days/weeks?</td><td>X-bar &amp; R control chart on a single master over time</td></tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+</body>
+</html>
